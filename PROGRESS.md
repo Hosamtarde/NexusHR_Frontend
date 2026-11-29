@@ -49,3 +49,4 @@
 - 2026-11-27 — feat/core-api-auth — لبهاء (`feat/auth-login`): سجّل `/login` بـ `publicRoutes` ولفّه بـ `RedirectIfAuthenticated`، وصفحة الدخول المؤقتة (`src/app/auth/LoginFallback.tsx`) بتختفي لحالها. بعد الدخول ارجع لـ `location.state.from`. الـ mock بيرجّع رسائل الباك نفسها (400 مصفوفة، 401، 429 بعد 5 محاولات بالدقيقة).
 - 2026-11-27 — feat/core-api-auth — لـ mocks الميزات: `authenticate(request, roles?)` من `@/mocks/session` بيرجّع الحساب أو رد 401/403 جاهز بنفس رسائل الباك (`Unauthorized`، `Forbidden resource`).
 - 2026-11-27 — feat/core-api-auth — لبهاء (`feat/app-shell`): التطبيق محمي بـ `RequireAuth` ثم `RoleGuard` بـ `src/app/router.tsx`. الـ AppShell بينحط مكان `<RoleGuard />` (أو حوله) بنفس الملف.
+- 2026-11-29 — chore/avatar-helper — أضفت `src/lib/avatar.ts` (`getDefaultAvatar` و`DefaultAvatar`، نسخة من الـ prototype) لأن `Avatar` بـ `feat/ui-kit` بيعتمد عليه. متاح لـ PersonCell بـ `feat/shared-components`.
