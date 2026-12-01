@@ -10,7 +10,7 @@
 
 ## الخطوات الخمسة لكل برانش
 1. افتح برانش من `main`.
-2. Claude بيبني: types ← api.ts ← mocks.ts ← hooks.ts ← الشاشات، بحسب `CLAUDE.md`، مع commit صغير لكل خطوة (شوف "قاعدة الـ commits").
+2. Claude بيبني: types ← api.ts وhooks.ts ← mocks.ts ← i18n.ts ← الشاشات ← index.ts، بحسب `CLAUDE.md`، بـ 8 إلى 9 commits مرتبة (شوف "قاعدة الـ commits").
 3. افحص: `npm run lint` و`npm run build` وجرّب الأدوار الثلاثة بالـ mock.
 4. ارفع: `git pull --rebase origin main` ثم push وافتح PR على `main`، واكتب سطرين: شو بنيت، وإنك جرّبت الأدوار الثلاثة بالعربي والإنجليزي.
 5. ادمج: ما في مراجعة من الثاني. استنى الـ CI (check) ✅ وادمج بنفسك بزر Create a merge commit (و`PROGRESS.md` متحدّث بنفس الـ PR).
@@ -23,13 +23,14 @@
 - التصميم من reference/ui-prototype (نفس الشاشات والأدوار الثلاثة)
 - ابدأ بـ api.ts وmocks.ts وhooks.ts، وبعدين الشاشات، مع loading وempty وerror وعربي/إنجليزي
 - لا تلمس أي ملف خارج src/features/<اسم>
-- commit صغير لكل خطوة، وفي الآخر شغّل lint وbuild وحدّث PROGRESS.md بـ commit لحاله
+- 8 إلى 9 commits مرتبة حسب "قاعدة الـ commits" بـ CLAUDE.md، وفي الآخر شغّل lint وbuild وحدّث PROGRESS.md بـ commit لحاله
 ```
 
 ## قاعدة الـ commits
-- commit صغير ومستقل لكل خطوة منطقية: types، api وhooks، mocks، صفحة، مكوّن، تسجيل المسارات.
-- بالإنجليزي بصيغة conventional، وكل commit لحاله بيمر lint وbuild.
-- ما بنعمل commits تافهة لتكبير العدد، وما بنعمل squash.
+- برانش الميزة 8 إلى 9 commits مرتبة، كل واحد قطعة كاملة: types، api + hooks، mocks، i18n، الصفحة الرئيسية، مكوّنات الميزة، صفحات وإجراءات إضافية، تسجيل الميزة بـ `index.ts`، docs لـ `PROGRESS.md`.
+- البرانش الصغيرة (مثل `feat/auth-login`) بيكفيها 5 إلى 6.
+- لا تقسّم لأكثر من هيك، ولا تدمج كل شي بـ commit واحد.
+- بالإنجليزي بصيغة conventional، وكل commit لحاله بيمر lint وbuild، وما بنعمل squash.
 
 ## الـ Mock
 | الشي | وين |

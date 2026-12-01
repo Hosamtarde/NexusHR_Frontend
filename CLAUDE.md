@@ -22,8 +22,8 @@
 
 ## قواعد البناء
 - ستاك: React + Vite + TypeScript strict + Tailwind v4 + react-router + react-query + axios + MSW.
-- كل ميزة مجلد `src/features/<اسم>` فيه: `index.ts` (routes, access, nav, dictionary) و`types.ts` و`api.ts` و`hooks.ts` و`mocks.ts` و`pages/` و`components/`.
-- الترتيب: `types.ts` ← `api.ts` ← `mocks.ts` ← `hooks.ts` ← الشاشات (قائمة، تفاصيل، نموذج، إجراءات).
+- كل ميزة مجلد `src/features/<اسم>` فيه: `index.ts` (routes, access, nav, dictionary) و`types.ts` و`api.ts` و`hooks.ts` و`mocks.ts` و`i18n.ts` و`pages/` و`components/`.
+- الترتيب: `types.ts` ← `api.ts` و`hooks.ts` ← `mocks.ts` ← `i18n.ts` ← الشاشات (الرئيسية، المكوّنات، الصفحات والإجراءات الإضافية) ← `index.ts` (شوف "قاعدة الـ commits").
 - التصميم مطابق لـ `reference/ui-prototype` بالأدوار الثلاثة (hr_admin, manager, employee).
 - كل شاشة بيانات: loading وempty وerror، وعربي RTL وإنجليزي LTR، والأزرار حسب الدور.
 - أنواع الطلبات والردود بتنكتب بكل ميزة بملف `types.ts` من `reference/API_MAP.md`. `openapi.json` مرجع إضافي بس (بعض الـ DTO فاضية فيه). الكود ما بيعرف إذا mock أو حقيقي.
@@ -42,18 +42,29 @@
   - `routes` داخل التطبيق (المسار نسبي بدون `/` بالأول، مثلاً `employees/:id`)، و`publicRoutes` للصفحات العامة (`/login` `/careers`). أول ميزة بتسجّل `/` بتلغي الصفحة المؤقتة.
   - `access`: صفوف `['/employees/:id', ['hr_admin']]`، وبيقرأها `canAccess` من `@/app/access`.
   - `planned: true` بيخفي الميزة كلها إلا إذا `VITE_ENABLE_PLANNED=true`.
-- الترجمة: `export const dictionary = defineBi({ 'employees.title': ['الموظفون', 'Employees'] })` بالـ `index.ts`، وبالشاشات `const { t } = useI18n(dictionary)` (المفاتيح typed). مفاتيح الميزة بتبدأ باسمها. النصوص العامة (`act.*` `state.*` `k.*`) جاهزة بـ `@/i18n`.
+- الترجمة: `export const dictionary = defineBi({ 'employees.title': ['الموظفون', 'Employees'] })` بـ `i18n.ts` الميزة، والـ `index.ts` بيستورده ويمرّره لـ `defineFeature`، وبالشاشات `const { t } = useI18n(dictionary)` (المفاتيح typed). مفاتيح الميزة بتبدأ باسمها. النصوص العامة (`act.*` `state.*` `k.*`) جاهزة بـ `@/i18n`.
 - الـ API: `http.get/post/put/patch/delete/blob` من `@/lib/http` بيرجّع `data` مباشرة (بيفك `{ success, data, timestamp }`)، والأخطاء `ApiError` فيها `status` و`messages`. الأنواع العامة `Role` `Paginated<T>` `PageParams` بـ `@/types/common`.
 - الـ Mock: `mocks.ts` بيعمل `export const handlers = [...]` بـ `http` من `msw`، مع `api('/path')` و`ok(data)` و`fail(status, message)` و`paginate(items, request)` من `@/mocks/utils`. بيتسجّل تلقائياً.
 - `src/types/api.d.ts` مولّد من `openapi.json` (`npm run gen:types`) للرجوع إليه بس، لا تعدّله بإيدك ولا تعتمد عليه كمصدر للأنواع. المصدر هو `types.ts` بالميزة.
 - `reference/` مستثنى من lint وbuild وTailwind.
 
 ## قاعدة الـ commits
-- commit صغير ومستقل لكل خطوة منطقية: types، api وhooks، mocks، صفحة، مكوّن، تسجيل المسارات.
+- برانش الميزة من 8 إلى 9 commits مرتبة، كل واحد قطعة كاملة:
+  1. types
+  2. api + hooks
+  3. mocks
+  4. i18n
+  5. الصفحة الرئيسية
+  6. مكوّنات الميزة
+  7. صفحات وإجراءات إضافية
+  8. تسجيل الميزة بـ `index.ts`
+  9. docs لـ `PROGRESS.md`
+- البرانش الصغيرة (مثل `feat/auth-login`) بيكفيها 5 إلى 6 commits بنفس الترتيب (بتندمج الخطوات اللي ما إلها داعي تنفصل).
+- لا تقسّم لأكثر من هيك، ولا تدمج كل شي بـ commit واحد.
 - الرسالة بالإنجليزي بصيغة conventional: `feat(<ميزة>): وصف`، `fix(...)`، `docs(...)`، `chore(...)`.
 - كل commit لحاله لازم يمر `npm run lint` و`npm run build`.
 - `git add` للملفات المعنية بالخطوة بس (مش `git add .`).
-- ما بنعمل commits تافهة لتكبير العدد، وما بنعمل squash.
+- ما بنعمل squash.
 
 ## طقس النهاية (قبل ما تعتبر البرانش خلص)
 1. `npm run lint` و`npm run build` بدون أخطاء.
