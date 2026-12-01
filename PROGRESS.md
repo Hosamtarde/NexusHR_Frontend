@@ -3,7 +3,7 @@
 ## الوضع الآن (آخر تحديث: 2026-12-01)
 - ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)
 - 🔄 حسام: —
-- 🔄 بهاء: 1.1 auth-login (جاهز يبدأ)
+- 🔄 بهاء: feat/auth-login
 - ⏭️ التالي: بهاء 1.2 account و1.3 notifications، حسام 1.4 employees و1.5 departments
 
 ## الجدول
@@ -22,7 +22,7 @@
 | 0.3 | feat/core-api-auth | حسام | ✅ | 2026-11-27 | ⬜ |
 | 0.4 | feat/app-shell | حسام | ✅ | 2026-12-01 | — |
 | 0.5 | feat/shared-components | حسام | ✅ | 2026-12-01 | ⬜ |
-| 1.1 | feat/auth-login | بهاء | ⬜ | | ⬜ |
+| 1.1 | feat/auth-login | بهاء | 🔄 | | ⬜ |
 | 1.2 | feat/account | بهاء | ⬜ | | ⬜ |
 | 1.3 | feat/notifications | بهاء | ⬜ | | ⬜ |
 | 1.4 | feat/employees | حسام | ⬜ | | ⬜ |
