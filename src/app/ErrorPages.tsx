@@ -96,10 +96,11 @@ export function ServerErrorPage({ standalone, onRetry }: { standalone?: boolean;
   return <ErrorLayout code="500" icon={CloudOff} title="err.500.title" description="err.500.desc" standalone={standalone} actions={actions} />
 }
 
-export function RouteErrorPage() {
+export function RouteErrorPage({ inline }: { inline?: boolean }) {
   const error = useRouteError()
   const status = typeof error === 'object' && error !== null && 'status' in error ? Number(error.status) : 0
-  if (status === 404) return <NotFoundPage standalone />
-  if (status === 403) return <ForbiddenPage standalone />
-  return <ServerErrorPage standalone />
+  const standalone = !inline
+  if (status === 404) return <NotFoundPage standalone={standalone} />
+  if (status === 403) return <ForbiddenPage standalone={standalone} />
+  return <ServerErrorPage standalone={standalone} onRetry={inline ? () => window.location.reload() : undefined} />
 }
