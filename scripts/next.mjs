@@ -185,6 +185,18 @@ const protoFiles = matches.flatMap((name) => walk(`${protoDir}/${name}`)).filter
 
 const claude = read('CLAUDE.md')
 
+const progressLines = progressText.split(/\r?\n/)
+const blockStart = progressLines.findIndex((line) => line.startsWith('## الوضع الآن'))
+const blockEnd = progressLines.findIndex((line, index) => index > blockStart && !line.trim())
+const statusBlock = blockStart >= 0 ? progressLines.slice(blockStart, blockEnd > 0 ? blockEnd : undefined).join('\n') : '(ما لقيت كتلة "الوضع الآن")'
+const tableStart = progressLines.findIndex((line) => line.startsWith('| # |'))
+let tableEnd = tableStart
+while (tableEnd >= 0 && tableEnd + 1 < progressLines.length && progressLines[tableEnd + 1].startsWith('|')) tableEnd++
+const progressTable = tableStart >= 0 ? progressLines.slice(tableStart, tableEnd + 1).join('\n') : '(ما لقيت الجدول)'
+const nextRow = progressRows(progressText).find(({ cells }) => cells[2] === executor && cells[3] === '⬜' && cells[1] !== branch)
+const nextBranch = nextRow ? `${nextRow.cells[0]} ${nextRow.cells[1]}` : 'ما في (حط —)'
+const tracking = ['# حالة المتابعة الحالية', '', statusBlock, '', progressTable].join('\n')
+
 const intro = [
   '# المهمة',
   `البرانش: \`${branch}\`${mode === 'start' ? ' (لسا مفتوحة، فيها بس كوميت بداية PROGRESS)' : ''}.`,
@@ -197,6 +209,9 @@ const intro = [
   '3) سطر: شغّل npm run lint && npm run build قبل الكوميت. إذا فشل، أرسلي الخطأ وأصلحه قبل ما نكمل.',
   'قدّم كوميت واحد بالمرة، وانتظر مني \'تم\' قبل الكوميت التالي.',
   '',
+  `آخر كوميت بخطتك لازم يكون docs(progress): finish ${branch}. أعطيني فيه التعديلات الجاهزة بنفس طريقة باقي الكوميتات: (أ) صف البرانش بالجدول يصير ✅ مع تاريخ اليوم بصيغة YYYY-MM-DD، (ب) كتلة 'الوضع الآن': انقل البرانش لسطر ✅ خلص، وحدّث سطر بهاء لـ 'جاهز يبدأ <البرانش التالية>'، وحدّث 'آخر تحديث' لتاريخ اليوم، (ج) أي ملاحظة للثاني تخص البرانش. اعرض الأسطر الجديدة كاملة جاهزة للنسخ مع أمر git add و git commit.`,
+  `(البرانش التالية لبهاء حسب الجدول: ${nextBranch}. الجدول والكتلة الحالية تحت بقسم "حالة المتابعة الحالية".)`,
+  '',
   '# القواعد المهمة (من CLAUDE.md)',
   '- برانش الميزة 8 إلى 9 كوميتات مرتبة: types، api + hooks، mocks، i18n، الصفحة الرئيسية، مكوّنات الميزة، صفحات وإجراءات إضافية، تسجيل الميزة بـ index.ts، docs لـ PROGRESS.md. البرانش الصغيرة 5 إلى 6.',
   '- كل كوميت لحاله لازم يعدّي `npm run lint` و`npm run build`.',
@@ -208,6 +223,7 @@ const intro = [
 
 const sections = [
   intro,
+  tracking,
   ...(history ? [history] : []),
   `# CLAUDE.md كامل\n\n${claude}`,
   ['# صف البرانش من PLAN.md', planHeader, planRow].filter(Boolean).join('\n'),
