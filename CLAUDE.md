@@ -16,7 +16,7 @@
 
 ## طريقة الشغل لبهاء
 - `npm run next` لبداية أو متابعة أي برانش: على `main` بيفتح أول برانش ⬜ لبهاء ويعلّمها 🔄، وعلى برانش `feat/*` بيكمّل، وبالحالتين بينسخ رسالة جاهزة تلصقها بدردشة كلود.
-- `npm run ship` للرفع: lint وbuild و`git pull --rebase origin main` وpush، وبيطبع رابط الـ PR وبيفحص إذا `PROGRESS.md` متحدّث.
+- `npm run ship` للرفع: lint وbuild و`git pull --rebase origin main` وpush، وبيطبع رابط الـ PR، وبيرفض الرفع إذا كوميت `docs(progress)` ناقص (إلا برانش `chore/*`).
 
 ## طقس البداية (كل مرة بتبدأ برانش)
 1. `git switch main && git pull`
@@ -62,9 +62,10 @@
   6. مكوّنات الميزة
   7. صفحات وإجراءات إضافية
   8. تسجيل الميزة بـ `index.ts`
-  9. docs لـ `PROGRESS.md`
+  9. `docs(progress): finish feat/<ميزة>` لـ `PROGRESS.md` (إجباري)
 - البرانش الصغيرة (مثل `feat/auth-login`) بيكفيها 5 إلى 6 commits بنفس الترتيب (بتندمج الخطوات اللي ما إلها داعي تنفصل).
 - لا تقسّم لأكثر من هيك، ولا تدمج كل شي بـ commit واحد.
+- كل برانش feat بتنتهي بكوميت `docs(progress): finish feat/<ميزة>` إجباري، و`npm run ship` بيرفض بدونه (برانش `chore/*` مستثناة).
 - الرسالة بالإنجليزي بصيغة conventional: `feat(<ميزة>): وصف`، `fix(...)`، `docs(...)`، `chore(...)`.
 - كل commit لحاله لازم يمر `npm run lint` و`npm run build`.
 - `git add` للملفات المعنية بالخطوة بس (مش `git add .`).
@@ -73,7 +74,7 @@
 ## طقس النهاية (قبل ما تعتبر البرانش خلص)
 1. `npm run lint` و`npm run build` بدون أخطاء.
 2. حدّث `PROGRESS.md` بنفس البرانش: الحالة ✅ والتاريخ، وبقسم "ملاحظات للثاني" أي شي بيتأثر فيه: مكوّن مشترك احتجته، فرق بين الـ mock و`API_MAP.md`، قرار اتخذته.
-3. commit أخير لـ `PROGRESS.md` لحاله: `docs(<ميزة>): ...` (حسب "قاعدة الـ commits").
+3. commit أخير لـ `PROGRESS.md` لحاله: `docs(progress): finish feat/<ميزة>` (إجباري) (حسب "قاعدة الـ commits").
 4. `git pull --rebase origin main` ثم `git push -u origin feat/<ميزة>`.
 5. افتح PR لبرانشك على `main`. ما في مراجعة من الثاني: استنى الـ CI (check) ✅ وادمج بنفسك بزر Create a merge commit.
 

@@ -10,7 +10,7 @@
 
 ## طريقة الشغل لبهاء
 - `npm run next` لبداية أو متابعة أي برانش (بيفتح البرانش ويعلّمها 🔄 وبينسخ رسالة للدردشة).
-- `npm run ship` للرفع (lint وbuild وrebase وpush ورابط الـ PR وفحص `PROGRESS.md`).
+- `npm run ship` للرفع (lint وbuild وrebase وpush ورابط الـ PR، وبيرفض إذا كوميت `docs(progress)` ناقص).
 
 ## الخطوات الخمسة لكل برانش
 1. افتح برانش من `main`.
@@ -31,9 +31,10 @@
 ```
 
 ## قاعدة الـ commits
-- برانش الميزة 8 إلى 9 commits مرتبة، كل واحد قطعة كاملة: types، api + hooks، mocks، i18n، الصفحة الرئيسية، مكوّنات الميزة، صفحات وإجراءات إضافية، تسجيل الميزة بـ `index.ts`، docs لـ `PROGRESS.md`.
+- برانش الميزة 8 إلى 9 commits مرتبة، كل واحد قطعة كاملة: types، api + hooks، mocks، i18n، الصفحة الرئيسية، مكوّنات الميزة، صفحات وإجراءات إضافية، تسجيل الميزة بـ `index.ts`، `docs(progress): finish feat/<ميزة>` (إجباري).
 - البرانش الصغيرة (مثل `feat/auth-login`) بيكفيها 5 إلى 6.
 - لا تقسّم لأكثر من هيك، ولا تدمج كل شي بـ commit واحد.
+- كل برانش feat بتنتهي بكوميت `docs(progress): finish feat/<ميزة>` إجباري، و`npm run ship` بيرفض بدونه (برانش `chore/*` مستثناة).
 - بالإنجليزي بصيغة conventional، وكل commit لحاله بيمر lint وbuild، وما بنعمل squash.
 
 ## الـ Mock
