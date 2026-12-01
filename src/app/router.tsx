@@ -1,4 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
+import { AppShell } from '@/components/layout/AppShell'
 import { RedirectIfAuthenticated, RequireAuth, RoleGuard } from './auth'
 import { LoginFallback } from './auth/LoginFallback'
 import { ForbiddenPage, NotFoundPage, RouteErrorPage } from './ErrorPages'
@@ -25,9 +26,19 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <RequireAuth />,
-        children: [{ element: <RoleGuard />, children: [...fallbackHome, ...appRoutes] }],
+        children: [
+          {
+            element: <AppShell />,
+            children: [
+              {
+                element: <RoleGuard />,
+                errorElement: <RouteErrorPage inline />,
+                children: [...fallbackHome, ...appRoutes, { path: '*', element: <NotFoundPage /> }],
+              },
+            ],
+          },
+        ],
       },
-      { path: '*', element: <NotFoundPage standalone /> },
     ],
   },
 ])
