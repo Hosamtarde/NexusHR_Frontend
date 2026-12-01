@@ -3,7 +3,8 @@
 ## الفكرة
 - ريبو فرونت منفصل. الباك والدوكر عند حسام فقط، فبهاء بيشتغل على Mock بنفس شكل ردود الباك الحقيقي.
 - الدمج مع الباك الحقيقي آخر شي، وحسام بس بيعمله.
-- فرع واحد دائم: `main` (محمي، PR فقط). ما في `develop`.
+- فرع واحد دائم: `main` (محمي، PR فقط، وحسام وحده بيرفع عليه دغري). ما في `develop`.
+- المنفّذ الافتراضي لأي برانش بهاء. حسام بياخد أي برانش بعد ما يعلن بالديسكورد ويحط 🔄 باسمه بـ `PROGRESS.md`.
 - 26 برانش، 71 مسار، حوالي 60 واجهة، 5 مراحل. ما بننتقل لمرحلة جديدة إلا لما تندمج كل برانشات المرحلة الحالية.
 - الحالة الحالية بـ `PROGRESS.md`.
 
@@ -56,10 +57,11 @@
 ### مرحلة 0 — الأساس
 | # | البرانش | المحتوى |
 |---|---|---|
-| 0.1 | `chore/project-setup` (حسام) | Vite وTS وTailwind والـ tokens والخطوط، الترجمة، lint، مجلدات features مع index.ts، axios وreact-query وMSW وgen:types، CI، CLAUDE.md، reference مستثنى من lint وbuild |
+| 0.0 | `chore/project-setup` (حسام) | Vite وTS وTailwind والـ tokens والخطوط، الترجمة، lint، مجلدات features مع index.ts، axios وreact-query وMSW وgen:types، CI، CLAUDE.md، reference مستثنى من lint وbuild |
+| 0.1 | `chore/avatar-helper` (بهاء) | `src/lib/avatar.ts` (الصورة الافتراضية حسب الاسم) |
 | 0.2 | `feat/ui-kit` (بهاء) | مكوّنات `components/ui` (حوالي 20): Button، Field، Menu، Overlay، Avatar، DataTable، Tabs، Toast، States، Pagination... |
 | 0.3 | `feat/core-api-auth` (حسام) | refresh التوكن، الجلسة، RequireRole وaccess (ما ينهار مع دور `applicant` أو أي دور مش معروف، بيعامله كممنوع)، الـ router، 403/404/500، 3 حسابات mock. `POST /auth/login` `POST /auth/refresh` `GET /auth/me` `POST /auth/logout` |
-| 0.4 | `feat/app-shell` (بهاء) | Sidebar وTopbar وAppShell ولوحة الأوامر وSectionTabs وقائمة الحساب وتبديل اللغة |
+| 0.4 | `feat/app-shell` (حسام) | Sidebar وTopbar وAppShell ولوحة الأوامر وSectionTabs وقائمة الحساب وتبديل اللغة |
 | 0.5 | `feat/shared-components` (حسام) | useList وListKit وPersonCell وPersonHover وCards وDetailLayout وWorkdayRibbon. `GET /employees/:id/card` |
 
 ### موجة 1

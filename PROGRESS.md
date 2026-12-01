@@ -1,17 +1,27 @@
 # NexusHR Frontend — الحالة
 
-آخر تحديث: 2026-11-27
+## الوضع الآن (آخر تحديث: 2026-12-01)
+- ✅ خلص: 0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth
+- 🔄 حسام: 0.4 app-shell ثم 0.5 shared-components (على main دغري)
+- 🔄 بهاء: —
+- ⏭️ التالي: بهاء 1.1 auth-login أول ما تنرفع 0.4
+
+## الجدول
 
 الحالة: ⬜ لم يبدأ · 🔄 شغال عليه · 👀 PR مفتوح · ✅ مدموج على main
-كل برانش بيحدّث هذا الملف بنفس الـ PR تبعه.
+كل برانش بيحدّث هذا الملف بنفس الـ PR تبعه، وكل كوميت بيبدأ أو بيخلّص برانش بيحدّث كتلة "الوضع الآن".
+
+- المنفّذ الافتراضي لأي برانش بهاء. حسام بياخد أي برانش بعد ما يعلن بالديسكورد ويحط 🔄 باسمه هون.
+- حسام وحده بيرفع على `main` دغري (bypass)، والباقي PR.
 
 | # | البرانش | المنفّذ | الحالة | التاريخ | دمج الباك |
 |---|---|---|---|---|---|
-| 0.1 | chore/project-setup | حسام | ✅ | 2026-11-27 | — |
-| 0.2 | feat/ui-kit | بهاء | ⬜ | | — |
+| 0.0 | chore/project-setup | حسام | ✅ | 2026-11-27 | — |
+| 0.1 | chore/avatar-helper | بهاء | ✅ | 2026-11-29 | — |
+| 0.2 | feat/ui-kit | بهاء | ✅ | 2026-12-01 | — |
 | 0.3 | feat/core-api-auth | حسام | ✅ | 2026-11-27 | ⬜ |
-| 0.4 | feat/app-shell | بهاء | ⬜ | | — |
-| 0.5 | feat/shared-components | حسام | ⬜ | | ⬜ |
+| 0.4 | feat/app-shell | حسام | 🔄 | | — |
+| 0.5 | feat/shared-components | حسام | 🔄 | | ⬜ |
 | 1.1 | feat/auth-login | بهاء | ⬜ | | ⬜ |
 | 1.2 | feat/account | بهاء | ⬜ | | ⬜ |
 | 1.3 | feat/notifications | بهاء | ⬜ | | ⬜ |
@@ -50,3 +60,11 @@
 - 2026-11-27 — feat/core-api-auth — لـ mocks الميزات: `authenticate(request, roles?)` من `@/mocks/session` بيرجّع الحساب أو رد 401/403 جاهز بنفس رسائل الباك (`Unauthorized`، `Forbidden resource`).
 - 2026-11-27 — feat/core-api-auth — لبهاء (`feat/app-shell`): التطبيق محمي بـ `RequireAuth` ثم `RoleGuard` بـ `src/app/router.tsx`. الـ AppShell بينحط مكان `<RoleGuard />` (أو حوله) بنفس الملف.
 - 2026-11-29 — chore/avatar-helper — أضفت `src/lib/avatar.ts` (`getDefaultAvatar` و`DefaultAvatar`، نسخة من الـ prototype) لأن `Avatar` بـ `feat/ui-kit` بيعتمد عليه. متاح لـ PersonCell بـ `feat/shared-components`.
+- 2026-12-01 — feat/ui-kit — كل مكوّنات ui من `@/components/ui` (مثلاً `import { Button, DataTable, EmptyState } from '@/components/ui'`):
+  - أزرار: `Button` `ButtonLink` `IconButton` `Spinner`
+  - نماذج: `Field` `Input` `Textarea` `Select` `Checkbox` `Switch` `Segmented` `SuggestInput` `SearchInput` `FilterBar` `FileDrop`
+  - عرض: `Badge` `StatusBadge` `Panel` `DescriptionList` `Avatar` `Progress` `MetricStrip` `Timeline` `Shortcut` `Notice` `InfoTip` `Tabs`
+  - قوائم: `DataTable` (+ `Column` `SortState` `rowPlain` `rowSelected`) و`Pagination`
+  - حالات: `Skeleton` `SkeletonRows` `SkeletonBlock` `EmptyState` `ErrorState` و`LoadStatus` (`'loading' | 'error' | 'ready'`)
+  - طبقات: `Modal` `ConfirmDialog` `Drawer` `Popover` `MenuItem` `MenuDivider` `Floating` و`useToast` (الـ `ToastProvider` بينركّب بالـ AppShell)
+- 2026-12-01 — feat/ui-kit — مساعدات جديدة بـ `@/lib`: `tones` (`Tone` `Label` `toneDot`)، `format` (`formatDate` `formatNumber` `formatMoney` `formatRelative` `fullName`...)، `count` (`countOf('employee', n)` للعدّ بالعربي والإنجليزي). `Misc.tsx` من الـ prototype انقسم لملف لكل مكوّن، و`PageHeader` بينضاف مع `feat/app-shell` لأنه بيعتمد على الـ nav.
