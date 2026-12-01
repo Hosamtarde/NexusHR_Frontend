@@ -1,7 +1,6 @@
 import { useI18n, type TKey } from '@/i18n'
 import { env } from '@/lib/env'
 import { useAuth } from './auth/context'
-import { LanguageToggle } from './ErrorPages'
 import { features } from './registry'
 
 export function SetupHome() {
@@ -16,11 +15,10 @@ export function SetupHome() {
     ['setup.api', env.apiUrl],
   ]
   return (
-    <main className="mx-auto grid min-h-dvh max-w-xl content-center gap-6 p-6">
+    <div className="mx-auto grid max-w-xl gap-6">
       <div className="rounded-surface bg-ink-0 p-8 shadow-card">
         <div className="flex items-start justify-between gap-4">
           <h1 className="text-2xl font-semibold text-brand-700">{t('app.name')}</h1>
-          <LanguageToggle />
         </div>
         <p className="mt-1 text-xl font-semibold">{t('setup.title')}</p>
         <p className="mt-2 text-ink-600">{t('setup.desc')}</p>
@@ -40,6 +38,6 @@ export function SetupHome() {
           {t('auth.signOut')}
         </button>
       </div>
-    </main>
+    </div>
   )
 }
