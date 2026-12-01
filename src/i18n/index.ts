@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { common } from './common'
 import { kitDict } from './kit'
 import { setupDict } from './setup'
+import { sharedDict } from './shared'
 import { systemDict } from './system'
 import { defineBi, defineDict, type Dictionary } from './define'
 import { dirOf, getLang, setLang, subscribeLang, type Dir, type Lang, type Localized } from './runtime'
@@ -9,12 +10,12 @@ import { dirOf, getLang, setLang, subscribeLang, type Dir, type Lang, type Local
 export type { Dictionary, Dir, Lang, Localized }
 export { defineBi, defineDict, dirOf, getLang, setLang }
 
-export type TKey = keyof typeof common.ar | keyof typeof kitDict.ar | keyof typeof setupDict.ar | keyof typeof systemDict.ar
+export type TKey = keyof typeof common.ar | keyof typeof kitDict.ar | keyof typeof setupDict.ar | keyof typeof systemDict.ar | keyof typeof sharedDict.ar
 export type Params = Record<string, string | number>
 
 const dictionaries: Record<Lang, Record<string, string>> = {
-  ar: { ...common.ar, ...kitDict.ar, ...setupDict.ar, ...systemDict.ar },
-  en: { ...common.en, ...kitDict.en, ...setupDict.en, ...systemDict.en },
+  ar: { ...common.ar, ...kitDict.ar, ...setupDict.ar, ...systemDict.ar, ...sharedDict.ar },
+  en: { ...common.en, ...kitDict.en, ...setupDict.en, ...systemDict.en, ...sharedDict.en },
 }
 
 export function registerDictionary(dict: Dictionary) {

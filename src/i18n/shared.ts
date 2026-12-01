@@ -1,0 +1,25 @@
+import { defineBi } from './define'
+
+export const sharedDict = defineBi({
+  'person.deleted': ['مستخدم محذوف', 'Deleted user'],
+  'person.everyone': ['عرض كل الأشخاص ({n})', 'Show everyone ({n})'],
+  'person.card': ['بطاقة {name}', '{name} card'],
+  'person.cardTitle': ['بطاقة الموظف', 'Employee card'],
+  'person.noData': ['لا تتوفر بيانات لهذا الموظف.', 'No data is available for this employee.'],
+  'person.today': ['اليوم: {status}', 'Today: {status}'],
+  'person.notCheckedIn': ['لم يسجّل بعد', 'Not checked in yet'],
+  'person.email': ['البريد', 'Email'],
+  'person.department': ['القسم', 'Department'],
+  'person.manager': ['المدير المباشر', 'Direct manager'],
+  'person.none': ['لا يوجد', 'None'],
+  'person.reports': ['المرؤوسون المباشرون', 'Direct reports'],
+  'person.fullProfile': ['الملف الكامل', 'Full profile'],
+  'person.attendance': ['سجل الحضور', 'Attendance history'],
+  'person.inOrg': ['في الهيكل', 'In org chart'],
+  'wr.day': ['يوم العمل {start} إلى {end}', 'Workday {start} to {end}'],
+  'wr.worked': ['ساعة عمل', 'hours worked'],
+  'wr.sofar': ['حتى الآن', 'so far'],
+  'wr.notIn': ['لم تسجّل حضورك بعد', 'You have not checked in yet'],
+  'wr.summary': ['حضرت الساعة {time}، عملت {h} ساعات و{m} دقيقة', 'Checked in at {time}, worked {h} h {m} min'],
+  'wr.left': ['، ويتبقى {h} ساعات و{m} دقيقة على نهاية الدوام', ', {h} h {m} min left in the workday'],
+})
