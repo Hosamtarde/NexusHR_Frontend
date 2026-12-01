@@ -9,7 +9,7 @@ const limit = 40_000
 const executor = 'بهاء'
 const textExt = /\.(ts|tsx|mjs|js|css|json|md)$/
 
-if (process.platform === 'win32') spawnSync('chcp', ['65001'], { shell: true, stdio: 'ignore' })
+if (process.platform === 'win32') spawnSync('chcp 65001', { shell: true, stdio: 'ignore' })
 
 const say = (line = '') => console.log(line)
 const stop = (line) => {

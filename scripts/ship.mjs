@@ -6,7 +6,7 @@ const root = resolve(import.meta.dirname, '..')
 const dry = process.argv.includes('--dry')
 const repo = 'https://github.com/Hosamtarde/nexushr_frontend'
 
-if (process.platform === 'win32') spawnSync('chcp', ['65001'], { shell: true, stdio: 'ignore' })
+if (process.platform === 'win32') spawnSync('chcp 65001', { shell: true, stdio: 'ignore' })
 
 const say = (line = '') => console.log(line)
 const stop = (line) => {
@@ -30,7 +30,7 @@ if (pending) {
 }
 
 for (const task of ['lint', 'build']) {
-  const result = spawnSync('npm', ['run', task], { cwd: root, shell: true, encoding: 'utf8' })
+  const result = spawnSync(`npm run ${task}`, { cwd: root, shell: true, encoding: 'utf8' })
   if (result.status !== 0) {
     say(result.stdout)
     console.error(result.stderr)
