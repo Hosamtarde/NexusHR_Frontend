@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
 ## الوضع الآن (آخر تحديث: 2026-12-01)
-- ✅ خلص: 0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth
-- 🔄 حسام: 0.4 app-shell ثم 0.5 shared-components (على main دغري)
-- 🔄 بهاء: —
-- ⏭️ التالي: بهاء 1.1 auth-login أول ما تنرفع 0.4
+- ✅ خلص: 0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell
+- 🔄 حسام: 0.5 shared-components (على main دغري)
+- 🔄 بهاء: 1.1 auth-login (جاهز يبدأ)
+- ⏭️ التالي: بهاء 1.2 account و1.3 notifications، حسام 1.4 employees و1.5 departments بعد 0.5
 
 ## الجدول
 
@@ -20,7 +20,7 @@
 | 0.1 | chore/avatar-helper | بهاء | ✅ | 2026-11-29 | — |
 | 0.2 | feat/ui-kit | بهاء | ✅ | 2026-12-01 | — |
 | 0.3 | feat/core-api-auth | حسام | ✅ | 2026-11-27 | ⬜ |
-| 0.4 | feat/app-shell | حسام | 🔄 | | — |
+| 0.4 | feat/app-shell | حسام | ✅ | 2026-12-01 | — |
 | 0.5 | feat/shared-components | حسام | 🔄 | | ⬜ |
 | 1.1 | feat/auth-login | بهاء | ⬜ | | ⬜ |
 | 1.2 | feat/account | بهاء | ⬜ | | ⬜ |
@@ -67,4 +67,8 @@
   - قوائم: `DataTable` (+ `Column` `SortState` `rowPlain` `rowSelected`) و`Pagination`
   - حالات: `Skeleton` `SkeletonRows` `SkeletonBlock` `EmptyState` `ErrorState` و`LoadStatus` (`'loading' | 'error' | 'ready'`)
   - طبقات: `Modal` `ConfirmDialog` `Drawer` `Popover` `MenuItem` `MenuDivider` `Floating` و`useToast` (الـ `ToastProvider` بينركّب بالـ AppShell)
-- 2026-12-01 — feat/ui-kit — مساعدات جديدة بـ `@/lib`: `tones` (`Tone` `Label` `toneDot`)، `format` (`formatDate` `formatNumber` `formatMoney` `formatRelative` `fullName`...)، `count` (`countOf('employee', n)` للعدّ بالعربي والإنجليزي). `Misc.tsx` من الـ prototype انقسم لملف لكل مكوّن، و`PageHeader` بينضاف مع `feat/app-shell` لأنه بيعتمد على الـ nav.
+- 2026-12-01 — feat/ui-kit — مساعدات جديدة بـ `@/lib`: `tones` (`Tone` `Label` `toneDot`)، `format` (`formatDate` `formatNumber` `formatMoney` `formatRelative` `fullName`...)، `count` (`countOf('employee', n)` للعدّ بالعربي والإنجليزي). `Misc.tsx` من الـ prototype انقسم لملف لكل مكوّن، و`PageHeader` بينضاف مع `feat/app-shell` لأنه بيعتمد على الـ nav.- 2026-12-01 — feat/app-shell — الـ shell بـ `src/components/layout` (`AppShell` `Sidebar` `Topbar` `CommandPalette` `AccountMenu` `SectionTabs` `PageHeader` `Logo` `LanguageSwitch` `TileButton`)، والاستيراد من `@/components/layout`. كل صفحة داخل التطبيق بتبدأ بـ `<PageHeader title=... actions=... />` (بيحط الـ SectionTabs تحته لحاله).
+- 2026-12-01 — feat/app-shell — الـ router: `RequireAuth` ← `AppShell` ← `RoleGuard` ← مسارات الميزات. الـ 403 والـ 404 (`*`) وأخطاء الـ render بيطلعوا جوّا الـ shell. `applicant` أو أي دور غريب بيشوف 403 كاملة بدون shell. `ToastProvider` صار بـ `App.tsx` فـ `useToast` شغّال بكل مكان حتى صفحة الدخول.
+- 2026-12-01 — feat/app-shell — السايدبار والتابات ولوحة الأوامر كلها من `nav` بـ `index.ts` الميزة، ومفلترة بـ `roles` و`access`. حقول `NavItem`: `id` `label` (مفتاح ترجمة) `to` `icon` `group` (`general` `work` `communication` `insights` `admin`) `order` `paths` (مسارات إضافية بتفعّل العنصر) `tabs` `roles` `parent` (بادئة بالـ breadcrumb لعنصر بدون تابات) `sidebar: false` (للصفحات اللي بدها breadcrumb وما إلها مكان بالسايدبار، مثل `/account/*` و`/notifications`) `useBadge` (hook بيرجّع رقم، للطلبات والرسائل). لو الشكل بيختلف حسب الدور سجّل أكثر من عنصر بـ `roles` مختلفة (شوف `reference/ui-prototype/src/app/nav.ts`).
+- 2026-12-01 — feat/app-shell — `commands` بـ `index.ts` الميزة بتنضاف لقسم الإجراءات بلوحة الأوامر (Ctrl K)، و`topbar: [Component]` بيحط مكوّن بالشريط العلوي (جرس `feat/notifications` بيتسجّل هيك). عنصر "لوحة التحكم" (`/`) موجود بالـ shell، فـ `feat/dashboard` ما بيسجّل nav.
+- 2026-12-01 — feat/app-shell — لبهاء (`feat/auth-login`): بـ `src/features/auth-login/index.ts` حط `publicRoutes: [{ path: '/login', Component: LoginRoute }]` (الـ `index.ts` ملف `.ts` فاستعمل `Component` مش `element`)، و`LoginRoute` بـ `pages/` بيلف الصفحة بـ `RedirectIfAuthenticated` من `@/app/auth`. أول ما يتسجّل `/login` المسار المؤقت بيختفي لحاله من `router.tsx`، وما في داعي تلمس ولا ملف مشترك. الصفحة بتستبدل `src/app/auth/LoginFallback.tsx`: نموذج الإيميل والباسورد بـ `useAuth().login`، عرض `toApiError(error).messages`، الرجوع لـ `location.state.from`، زر اللغة، وقائمة `demoAccounts` من `@/mocks/accounts` (اعرضها بس لما `env.useMock`). التصميم: `AuthLayout` كرت بالنص (شوف UI_GUIDE "Entrance screens (current)")، واستعمل `Field` `Input` `Button` `Notice` من `@/components/ui`. صفحة الدخول برّا الـ shell، والـ `Logo` و`LanguageSwitch` من `@/components/layout`. حذف `LoginFallback.tsx` بعدين بـ chore لحاله.
