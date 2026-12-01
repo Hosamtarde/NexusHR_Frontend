@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "lint": "oxlint",
     "typecheck": "tsc -b",
-    "gen:types": "npx -y openapi-typescript@7.13.0 reference/openapi.json -o src/types/api.d.ts"
+    "gen:types": "npx -y openapi-typescript@7.13.0 reference/openapi.json -o src/types/api.d.ts",
+    "next": "node scripts/next.mjs",
+    "ship": "node scripts/ship.mjs"
   },
   "msw": {
     "workerDirectory": [
