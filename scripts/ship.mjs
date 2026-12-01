@@ -1,7 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { createInterface } from 'node:readline/promises'
 
 const root = resolve(import.meta.dirname, '..')
 const dry = process.argv.includes('--dry')
@@ -30,6 +29,42 @@ const pending = git('status', '--porcelain')
 if (pending) {
   say(git('status', '--short'))
   stop('في تعديلات غير محفوظة. اعملها كوميت (أو رجّعها) قبل الرفع.')
+}
+
+function progressProblems() {
+  const feature = branch.split('/')[1] ?? branch
+  const lines = readFileSync(join(root, 'PROGRESS.md'), 'utf8').split(/\r?\n/)
+  const row = lines.find((line) => isRow(line) && cellsOf(line)[2] === branch)
+  const cells = row ? cellsOf(row) : []
+  const header = lines.find((line) => line.startsWith('## الوضع الآن')) ?? ''
+  const headerDate = header.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? ''
+  const done = lines.find((line) => line.startsWith('- ✅')) ?? ''
+  const working = lines.filter((line) => line.startsWith('- 🔄') && !line.includes('جاهز يبدأ'))
+  const problems = []
+  if (!row) {
+    problems.push(`- ما في صف لـ ${branch} بجدول PROGRESS.md.`)
+    return problems
+  }
+  if (cells[4] !== '✅') problems.push(`- صف ${branch} بالجدول حالته ${cells[4] || 'فاضية'}، لازم تصير ✅.`)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(cells[5] ?? '')) problems.push(`- صف ${branch} بالجدول ما فيه تاريخ، لازم يصير ${today()}.`)
+  if (!header) problems.push('- ما لقيت كتلة "الوضع الآن" بأول PROGRESS.md.')
+  else if (!headerDate || headerDate < (cells[5] ?? '')) problems.push(`- "آخر تحديث" بكتلة "الوضع الآن" قديم (${headerDate || 'فاضي'})، لازم يصير ${today()}.`)
+  if (!done.includes(feature)) problems.push(`- سطر "✅ خلص" بكتلة "الوضع الآن" ما فيه ${feature}.`)
+  for (const line of working.filter((line) => line.includes(feature))) problems.push(`- سطر "${line}" لسا بيقول إنك شغّال على ${feature}. لازم يصير "جاهز يبدأ <البرانش التالية>" أو —.`)
+  return problems
+}
+
+if (branch.startsWith('chore/')) {
+  say('✔ برانش chore: ما بتحتاج كوميت docs(progress)')
+} else {
+  const problems = progressProblems()
+  if (problems.length) {
+    console.error('✖ ما برفع: كوميت docs(progress) ناقص أو ناقص فيه شي. كل برانش feat لازم تنتهي فيه.')
+    console.error(problems.join('\n'))
+    console.error(`الحل: اطلب من الدردشة كوميت docs(progress): finish ${branch} وشغّل ship من جديد.`)
+    process.exit(1)
+  }
+  say('✔ PROGRESS.md محدّث')
 }
 
 for (const task of ['lint', 'build']) {
@@ -66,72 +101,6 @@ if (rebase.status !== 0) {
   stop('git pull --rebase origin main فشل. شوف الرسالة فوق.')
 }
 
-const progressPath = join(root, 'PROGRESS.md')
-const feature = branch.split('/')[1] ?? branch
-
-function checkProgress() {
-  const lines = readFileSync(progressPath, 'utf8').split(/\r?\n/)
-  const row = lines.find((line) => isRow(line) && cellsOf(line)[2] === branch)
-  const cells = row ? cellsOf(row) : []
-  const block = lines.find((line) => line.startsWith('## الوضع الآن')) ?? ''
-  const done = lines.find((line) => line.startsWith('- ✅')) ?? ''
-  const fixes = []
-  if (!row) fixes.push(`- ما لقيت صف ${branch} بجدول PROGRESS.md.`)
-  else {
-    if (cells[4] !== '✅') fixes.push(`- غيّر حالة صف ${branch} لـ ✅ (هلأ: ${cells[4] || 'فاضية'}).`)
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(cells[5] ?? '')) fixes.push(`- حط التاريخ ${today()} بعمود التاريخ بصف ${branch}.`)
-  }
-  if (!block.includes(today())) fixes.push(`- حدّث "آخر تحديث" بكتلة "الوضع الآن" لـ ${today()}.`)
-  if (!done.includes(feature)) fixes.push(`- بكتلة "الوضع الآن" ضيف ${branch} لسطر ✅ خلص، وشيله من سطر 🔄.`)
-  return { row: Boolean(row), finished: cells[4] === '✅', fixes }
-}
-
-function finishProgress() {
-  const raw = readFileSync(progressPath, 'utf8')
-  const eol = raw.includes('\r\n') ? '\r\n' : '\n'
-  const lines = raw.split(/\r?\n/)
-  const changes = []
-  const at = lines.findIndex((line) => isRow(line) && cellsOf(line)[2] === branch)
-  const parts = lines[at].split('|')
-  const number = parts[1].trim()
-  const owner = parts[3].trim()
-  parts[4] = ' ✅ '
-  parts[5] = ` ${today()} `
-  lines[at] = parts.join('|')
-  changes.push(`الجدول: ${lines[at]}`)
-  const next = lines.find((line) => isRow(line) && cellsOf(line)[3] === 'بهاء' && cellsOf(line)[4] === '⬜')
-  const nextText = next ? `جاهز يبدأ ${cellsOf(next)[1]} ${cellsOf(next)[2].split('/')[1]}` : '—'
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]
-    let updated = line
-    if (line.startsWith('## الوضع الآن')) updated = `## الوضع الآن (آخر تحديث: ${today()})`
-    else if (line.startsWith('- ✅ خلص:') && !line.includes(feature)) updated = `${line}، ${number} ${feature}`
-    else if (owner === 'بهاء' && line.startsWith('- 🔄 بهاء:')) updated = `- 🔄 بهاء: ${nextText}`
-    else if (owner !== 'بهاء' && line.startsWith(`- 🔄 ${owner}:`) && line.includes(feature)) updated = `- 🔄 ${owner}: —`
-    if (updated !== line) {
-      lines[i] = updated
-      changes.push(`الوضع الآن: ${updated}`)
-    }
-  }
-  writeFileSync(progressPath, lines.join(eol), 'utf8')
-  git('add', 'PROGRESS.md')
-  git('commit', '-q', '-m', `docs(progress): finish ${branch}`)
-  return changes
-}
-
-const status = checkProgress()
-if (status.row && !status.finished) {
-  const rl = createInterface({ input: process.stdin, output: process.stdout })
-  const answer = (await rl.question('تحدّث PROGRESS.md لحالك وتعمل الكوميت؟ (y/n) ')).trim().toLowerCase()
-  rl.close()
-  if (answer === 'y' || answer === 'yes' || answer === 'ن' || answer === 'نعم') {
-    const changes = finishProgress()
-    say(`✔ حدّثت PROGRESS.md وعملت كوميت: docs(progress): finish ${branch}`)
-    say('التعديلات:')
-    say(changes.map((change) => `  ${change}`).join('\n'))
-  }
-}
-
 if (dry) {
   say(`✔ --dry: ما رفعت ${branch}`)
 } else {
@@ -144,10 +113,3 @@ if (dry) {
 }
 say(`افتح هالرابط: ${repo}/compare/main...${branch}?expand=1`)
 say('الخطوات: 1) Create pull request  2) استنى check أخضر  3) Merge pull request  4) git switch main ثم git pull')
-
-const after = checkProgress()
-if (after.fixes.length) {
-  say('⚠ PROGRESS.md لسا ما اتحدّث')
-  say(after.fixes.join('\n'))
-  say('عدّلهم بكوميت docs(progress): ... وشغّل npm run ship مرة ثانية قبل الـ Merge.')
-}
