@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
 ## الوضع الآن (آخر تحديث: 2026-12-01)
-- ✅ خلص: 0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell
-- 🔄 حسام: 0.5 shared-components (على main دغري)
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)
+- 🔄 حسام: —
 - 🔄 بهاء: 1.1 auth-login (جاهز يبدأ)
-- ⏭️ التالي: بهاء 1.2 account و1.3 notifications، حسام 1.4 employees و1.5 departments بعد 0.5
+- ⏭️ التالي: بهاء 1.2 account و1.3 notifications، حسام 1.4 employees و1.5 departments
 
 ## الجدول
 
@@ -21,7 +21,7 @@
 | 0.2 | feat/ui-kit | بهاء | ✅ | 2026-12-01 | — |
 | 0.3 | feat/core-api-auth | حسام | ✅ | 2026-11-27 | ⬜ |
 | 0.4 | feat/app-shell | حسام | ✅ | 2026-12-01 | — |
-| 0.5 | feat/shared-components | حسام | 🔄 | | ⬜ |
+| 0.5 | feat/shared-components | حسام | ✅ | 2026-12-01 | ⬜ |
 | 1.1 | feat/auth-login | بهاء | ⬜ | | ⬜ |
 | 1.2 | feat/account | بهاء | ⬜ | | ⬜ |
 | 1.3 | feat/notifications | بهاء | ⬜ | | ⬜ |
@@ -72,3 +72,10 @@
 - 2026-12-01 — feat/app-shell — السايدبار والتابات ولوحة الأوامر كلها من `nav` بـ `index.ts` الميزة، ومفلترة بـ `roles` و`access`. حقول `NavItem`: `id` `label` (مفتاح ترجمة) `to` `icon` `group` (`general` `work` `communication` `insights` `admin`) `order` `paths` (مسارات إضافية بتفعّل العنصر) `tabs` `roles` `parent` (بادئة بالـ breadcrumb لعنصر بدون تابات) `sidebar: false` (للصفحات اللي بدها breadcrumb وما إلها مكان بالسايدبار، مثل `/account/*` و`/notifications`) `useBadge` (hook بيرجّع رقم، للطلبات والرسائل). لو الشكل بيختلف حسب الدور سجّل أكثر من عنصر بـ `roles` مختلفة (شوف `reference/ui-prototype/src/app/nav.ts`).
 - 2026-12-01 — feat/app-shell — `commands` بـ `index.ts` الميزة بتنضاف لقسم الإجراءات بلوحة الأوامر (Ctrl K)، و`topbar: [Component]` بيحط مكوّن بالشريط العلوي (جرس `feat/notifications` بيتسجّل هيك). عنصر "لوحة التحكم" (`/`) موجود بالـ shell، فـ `feat/dashboard` ما بيسجّل nav.
 - 2026-12-01 — feat/app-shell — لبهاء (`feat/auth-login`): بـ `src/features/auth-login/index.ts` حط `publicRoutes: [{ path: '/login', Component: LoginRoute }]` (الـ `index.ts` ملف `.ts` فاستعمل `Component` مش `element`)، و`LoginRoute` بـ `pages/` بيلف الصفحة بـ `RedirectIfAuthenticated` من `@/app/auth`. أول ما يتسجّل `/login` المسار المؤقت بيختفي لحاله من `router.tsx`، وما في داعي تلمس ولا ملف مشترك. الصفحة بتستبدل `src/app/auth/LoginFallback.tsx`: نموذج الإيميل والباسورد بـ `useAuth().login`، عرض `toApiError(error).messages`، الرجوع لـ `location.state.from`، زر اللغة، وقائمة `demoAccounts` من `@/mocks/accounts` (اعرضها بس لما `env.useMock`). التصميم: `AuthLayout` كرت بالنص (شوف UI_GUIDE "Entrance screens (current)")، واستعمل `Field` `Input` `Button` `Notice` من `@/components/ui`. صفحة الدخول برّا الـ shell، والـ `Logo` و`LanguageSwitch` من `@/components/layout`. حذف `LoginFallback.tsx` بعدين بـ chore لحاله.
+- 2026-12-01 — feat/shared-components — كله من `@/components/shared`: `useList` `usePagedList` `statusOf` `ListPanel` `RowActions` `PersonCell` `PersonAvatar` `PersonStack` `PersonHover` `HeroBanner` `StatCard` `DetailHero` `DetailGrid` `RichTimeline` `ActionBar` `BackLink` `WorkdayRibbon` `useEmployeeCard`.
+- 2026-12-01 — feat/shared-components — القوائم: `useList({ query, search, filters, sorters, limit })` لما القائمة كلها محمّلة (`query` نتيجة `useQuery` بترجع `T[]`)، و`usePagedList({ queryKey, fetchPage: ({ page, limit }) => api.list({ page, limit }), ... })` للقوائم المرقّمة من الباك (`Paginated<T>`). البحث والفلاتر والترتيب بـ `usePagedList` بتشتغل على الصفحة المحمّلة بس (حسب `API_MAP.md`، الباك ما فيه search). الاثنين بيرجّعوا نفس الشكل فبينحطّوا بـ `<ListPanel list={list} columns rowKey rowHref empty caption noun />` اللي بيعرض loading وerror وempty والـ pagination لحاله.
+- 2026-12-01 — feat/shared-components — الأشخاص: `PersonCell` صار بياخد `userId` و`name` و`src` و`subtitle` من بيانات الصف (ما في store محلي متل الـ prototype)، و`PersonStack` بياخد `people: { userId, name, src? }[]`. البطاقة بتنجاب بس لما تنفتح من `GET /employees/:id/card` (`useEmployeeCard`)، و404 بيعرض "لا تتوفر بيانات". أزرار البطاقة (الملف الكامل `/employees/:id`، سجل الحضور `/attendance/employee/:id`، الهيكل `/org-chart/:id`) بتنفلتر بـ `canAccess`، فلازم `feat/employees` يسجّل `['/employees/:id', ['hr_admin']]` و`feat/attendance` يسجّل `['/attendance/employee/:id', ['hr_admin', 'manager']]`، وإلا بتبين للكل.
+- 2026-12-01 — feat/shared-components — `todayStatus` بالبطاقة مكتوب `AttendanceStatus | null` (`present` `late` `absent` `on_leave`)، والـ 404 رسالته `Employee with ID {id} not found`. الاثنين تخمين من `API_MAP.md` ولازم يتأكدوا وقت دمج الباك.
+- 2026-12-01 — feat/shared-components — بيانات mock مشتركة بـ `src/mocks/people.ts` (`mockPeople` 24 موظف و`mockDepartments` 6 أقسام، نفس الـ prototype، والحسابات الثلاثة ids 1 و2 و5 بنفس إيميلات الدخول، و`findPerson` `findDepartment` `directReportsOf`). لـ 1.4 و1.5: ابنوا mocks الموظفين والأقسام فوقها بدل seed جديد عشان البطاقة والقوائم يضلّوا متطابقين. `GET /employees/:id/card` mock بـ `src/mocks/employee-card.ts` فلا تعيدوه بـ `features/employees/mocks.ts`.
+- 2026-12-01 — feat/shared-components — لـ 1.4 (`feat/employees`): القائمة `usePagedList` + `ListPanel` مع `PersonCell` بأول عمود و`RowActions` بآخر عمود و`noun="employee"`، والتفاصيل `BackLink` + `DetailHero` (مع `userId` بيفتح البطاقة) + `Tabs` + `DetailGrid`، والنموذج `Field` بـ `Panel` و`ActionBar` تحت. لـ 1.5 (`feat/departments`): `useList` (الأقسام قليلة) + `ListPanel`، المدير `PersonCell`، الأعضاء `PersonStack`، والإضافة والتعديل `Modal`، والأزرار حسب الدور مش الصفحة كلها (UI_GUIDE).
+- 2026-12-01 — feat/shared-components — `WorkdayRibbon` بياخد `checkIn`/`checkOut` بصيغة `HH:mm` (حوّل من رد الباك قبل)، والساعة الحالية حقيقية وبتتحدّث كل 30 ثانية (أو `now="HH:mm"` للتجربة). `StatCard` بيعدّ من صفر لـ `value` ومعه `loading`.
