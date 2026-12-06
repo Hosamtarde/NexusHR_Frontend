@@ -13,22 +13,23 @@ export function PasswordInput({ className, ...rest }: PasswordInputProps) {
   const { t } = useI18n(dictionary)
   const [show, setShow] = useState(false)
   return (
-    <Input
-      {...rest}
-      type={show ? 'text' : 'password'}
-      dir="ltr"
-      className={cn('text-start', className)}
-      trailing={
-        <button
-          type="button"
-          onClick={() => setShow((value) => !value)}
-          className="grid size-7 place-items-center rounded text-ink-500 hover:text-ink-800"
-          aria-label={show ? t('login.hidePassword') : t('login.showPassword')}
-          aria-pressed={show}
-        >
-          {show ? <EyeOff className="size-4" strokeWidth={1.75} /> : <Eye className="size-4" strokeWidth={1.75} />}
-        </button>
-      }
-    />
+    <div dir="ltr">
+      <Input
+        {...rest}
+        type={show ? 'text' : 'password'}
+        className={cn('font-mono tracking-wider', className)}
+        trailing={
+          <button
+            type="button"
+            onClick={() => setShow((value) => !value)}
+            className="grid size-7 place-items-center rounded text-ink-500 hover:text-ink-800"
+            aria-label={show ? t('login.hidePassword') : t('login.showPassword')}
+            aria-pressed={show}
+          >
+            {show ? <EyeOff className="size-4" strokeWidth={1.75} /> : <Eye className="size-4" strokeWidth={1.75} />}
+          </button>
+        }
+      />
+    </div>
   )
 }

@@ -1,6 +1,6 @@
 ﻿import { useState, type FormEvent, type KeyboardEvent } from 'react'
-import { LogIn, Mail, TriangleAlert } from 'lucide-react'
-import { Button, Field, Input, Notice } from '@/components/ui'
+import { LogIn, TriangleAlert } from 'lucide-react'
+import { Button, Field, Notice } from '@/components/ui'
 import { useAuth } from '@/app/auth'
 import { useI18n, type TKey } from '@/i18n'
 import { env } from '@/lib/env'
@@ -9,6 +9,7 @@ import { demoAccounts } from '@/mocks/accounts'
 import { isAppRole, type LoginRequest } from '@/types/auth'
 import { dictionary } from '../i18n'
 import { AuthLayout } from '../components/AuthLayout'
+import { EmailInput } from '../components/EmailInput'
 import { PasswordInput } from '../components/PasswordInput'
 
 type LoginError = { kind: 'invalid' } | { kind: 'throttled' } | { kind: 'server'; messages: string[] }
@@ -80,12 +81,8 @@ export function LoginPage() {
 
       <form onSubmit={submit} noValidate className="mt-6 flex flex-col gap-4">
         <Field label={t('auth.email')} error={emailError}>
-          <Input
-            type="email"
+          <EmailInput
             autoComplete="username"
-            dir="ltr"
-            className="text-start"
-            leading={<Mail className="size-4" strokeWidth={1.75} />}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="name@company.com"
@@ -120,7 +117,7 @@ export function LoginPage() {
       {env.useMock && (
         <div className="mt-10 rounded-xl border-2 border-dashed border-warning/40 bg-warning-bg/40 p-4">
           <p className="text-sm font-semibold text-ink-800">{t('auth.demo')}</p>
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             {demoAccounts
               .filter((account) => isAppRole(account.role))
               .map((account) => (
