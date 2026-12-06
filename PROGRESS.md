@@ -3,7 +3,7 @@
 ## الوضع الآن (آخر تحديث: 2026-12-01)
 - ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)
 - 🔄 حسام: —
-- 🔄 بهاء: 1.1 auth-login (جاهز يبدأ)
+- 🔄 بهاء: feat/auth-login
 - ⏭️ التالي: بهاء 1.2 account و1.3 notifications، حسام 1.4 employees و1.5 departments
 
 ## الجدول
@@ -22,7 +22,7 @@
 | 0.3 | feat/core-api-auth | حسام | ✅ | 2026-11-27 | ⬜ |
 | 0.4 | feat/app-shell | حسام | ✅ | 2026-12-01 | — |
 | 0.5 | feat/shared-components | حسام | ✅ | 2026-12-01 | ⬜ |
-| 1.1 | feat/auth-login | بهاء | ⬜ | | ⬜ |
+| 1.1 | feat/auth-login | بهاء | ✅ | 2026-12-06 | ⬜ |
 | 1.2 | feat/account | بهاء | ⬜ | | ⬜ |
 | 1.3 | feat/notifications | بهاء | ⬜ | | ⬜ |
 | 1.4 | feat/employees | حسام | ⬜ | | ⬜ |
@@ -79,3 +79,8 @@
 - 2026-12-01 — feat/shared-components — بيانات mock مشتركة بـ `src/mocks/people.ts` (`mockPeople` 24 موظف و`mockDepartments` 6 أقسام، نفس الـ prototype، والحسابات الثلاثة ids 1 و2 و5 بنفس إيميلات الدخول، و`findPerson` `findDepartment` `directReportsOf`). لـ 1.4 و1.5: ابنوا mocks الموظفين والأقسام فوقها بدل seed جديد عشان البطاقة والقوائم يضلّوا متطابقين. `GET /employees/:id/card` mock بـ `src/mocks/employee-card.ts` فلا تعيدوه بـ `features/employees/mocks.ts`.
 - 2026-12-01 — feat/shared-components — لـ 1.4 (`feat/employees`): القائمة `usePagedList` + `ListPanel` مع `PersonCell` بأول عمود و`RowActions` بآخر عمود و`noun="employee"`، والتفاصيل `BackLink` + `DetailHero` (مع `userId` بيفتح البطاقة) + `Tabs` + `DetailGrid`، والنموذج `Field` بـ `Panel` و`ActionBar` تحت. لـ 1.5 (`feat/departments`): `useList` (الأقسام قليلة) + `ListPanel`، المدير `PersonCell`، الأعضاء `PersonStack`، والإضافة والتعديل `Modal`، والأزرار حسب الدور مش الصفحة كلها (UI_GUIDE).
 - 2026-12-01 — feat/shared-components — `WorkdayRibbon` بياخد `checkIn`/`checkOut` بصيغة `HH:mm` (حوّل من رد الباك قبل)، والساعة الحالية حقيقية وبتتحدّث كل 30 ثانية (أو `now="HH:mm"` للتجربة). `StatCard` بيعدّ من صفر لـ `value` ومعه `loading`.
+- 2026-12-06 — feat/auth-login — `/login` مسجّل بـ `publicRoutes` ملفوف بـ `RedirectIfAuthenticated` (عبر `pages/LoginRoute.tsx`)، فالـ router بيتخطى `src/app/auth/LoginFallback.tsx` لحاله. ممكن يتحذف ببرانش `chore/` صغير.
+- 2026-12-06 — feat/auth-login — `PasswordInput` (زر إظهار/إخفاء) و`EmailInput` و`AuthLayout` و`Network` بـ `src/features/auth-login/components`. `PasswordStrength` ما انبنى. لـ `feat/account` (1.2): بنحتاج `PasswordInput` هناك، فلازم ينتقل لـ `components/ui` ببرانش `chore/` قبلها.
+- 2026-12-06 — feat/auth-login — فروق عن الـ prototype: حذفت حالة "locked" (الباك ما فيه قفل) ورسالة النجاح (الحارس بيحوّل فوراً بعد الدخول). أخطاء الدخول: 401 بيانات غلط، 429 محاولات كثيرة، وأي خطأ ثاني بتنعرض رسائل الباك. أزرار الحسابات التجريبية الثلاثة بتظهر بس مع `VITE_USE_MOCK=true`.
+- 2026-12-06 — feat/auth-login — `Input` المشترك بيحسب مكان الأيقونة (`leading`/`trailing`) والمسافة حسب اتجاه عنصره، فمع `dir="ltr"` على الـ input بصفحة RTL بتتراكب الأيقونة مع النص. الحل بصفحة الدخول: لف الحقل بـ `<div dir="ltr">`. بينفع أي ميزة بتستعمل `Input` مع أيقونة بحقل LTR.
+- 2026-12-06 — feat/auth-login — تسميات الحقول بصفحة الدخول أكبر وأغمق من `Field` الافتراضي (تعديل داخل الفورم فقط). لو بدكم نفس الشي بكل `Field`، برانش `chore/` على `components/ui/Field.tsx`.

@@ -1,12 +1,11 @@
-import { defineFeature } from '@/app/feature'
-import { defineBi } from '@/i18n'
+﻿import { defineFeature } from '@/app/feature'
+import { dictionary } from './i18n'
+import { LoginRoute } from './pages/LoginRoute'
 
-export const dictionary = defineBi({})
+export { dictionary }
 
 export default defineFeature({
   id: 'auth-login',
-  routes: [],
-  access: [],
-  nav: [],
+  publicRoutes: [{ path: '/login', Component: LoginRoute }],
   dictionary,
 })
