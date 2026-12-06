@@ -2,7 +2,6 @@
 
 export const dictionary = defineBi({
   'login.welcome': ['مرحبًا بعودتك', 'Welcome back'],
-  'login.success': ['تم تسجيل الدخول. جارٍ فتح لوحة التحكم…', 'Signed in. Opening your dashboard…'],
   'login.caps': ['زر Caps Lock مفعّل.', 'Caps Lock is on.'],
   'login.errEmail': ['أدخل بريدًا إلكترونيًا صحيحًا.', 'Enter a valid email address.'],
   'login.errPassword': ['أدخل كلمة المرور.', 'Enter your password.'],
