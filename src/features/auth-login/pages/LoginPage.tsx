@@ -79,7 +79,11 @@ export function LoginPage() {
         )}
       </div>
 
-      <form onSubmit={submit} noValidate className="mt-6 flex flex-col gap-4">
+      <form
+        onSubmit={submit}
+        noValidate
+        className="mt-6 flex flex-col gap-4 [&_label]:text-base [&_label]:font-semibold [&_label]:text-ink-900"
+      >
         <Field label={t('auth.email')} error={emailError}>
           <EmailInput
             autoComplete="username"
