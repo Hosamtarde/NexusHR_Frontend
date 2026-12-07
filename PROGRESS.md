@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
 ## الوضع الآن (آخر تحديث: 2026-12-07)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account
 - 🔄 حسام: —
 - 🔄 بهاء: —
-- ⏭️ التالي: بهاء 1.2 account و1.3 notifications، حسام 1.4 employees و1.5 departments
+- ⏭️ التالي: بهاء 1.3 notifications، حسام 1.4 employees و1.5 departments
 
 ## الجدول
 
@@ -23,7 +23,7 @@
 | 0.4 | feat/app-shell | حسام | ✅ | 2026-12-01 | — |
 | 0.5 | feat/shared-components | حسام | ✅ | 2026-12-01 | ⬜ |
 | 1.1 | feat/auth-login | بهاء | ✅ | 2026-12-06 | ⬜ |
-| 1.2 | feat/account | بهاء | ⬜ | | ⬜ |
+| 1.2 | feat/account | بهاء | ✅ | 2026-12-07 | ⬜ |
 | 1.3 | feat/notifications | بهاء | ⬜ | | ⬜ |
 | 1.4 | feat/employees | حسام | ⬜ | | ⬜ |
 | 1.5 | feat/departments | حسام | ⬜ | | ⬜ |
@@ -85,3 +85,8 @@
 - 2026-12-06 — feat/auth-login — `Input` المشترك بيحسب مكان الأيقونة (`leading`/`trailing`) والمسافة حسب اتجاه عنصره، فمع `dir="ltr"` على الـ input بصفحة RTL بتتراكب الأيقونة مع النص. الحل بصفحة الدخول: لف الحقل بـ `<div dir="ltr">`. بينفع أي ميزة بتستعمل `Input` مع أيقونة بحقل LTR.
 - 2026-12-06 — feat/auth-login — تسميات الحقول بصفحة الدخول أكبر وأغمق من `Field` الافتراضي (تعديل داخل الفورم فقط). لو بدكم نفس الشي بكل `Field`، برانش `chore/` على `components/ui/Field.tsx`.
 - 2026-12-07 — chore/password-input — بتلغي ملاحظة 2026-12-06 عن `PasswordInput`: صار `PasswordInput` (زر إظهار/إخفاء، ملفوف بـ `<div dir="ltr">`) و`PasswordStrength` (`value` نص، بيعرض شريط القوة وقواعد كلمة المرور) من `@/components/ui`. القواعد بـ `@/lib/password` (`passwordRules` `passwordScore`)، ومفاتيح الترجمة `pw.*` مشتركة بـ `src/i18n/password.ts` ومتاحة بـ `useI18n()` بدون dictionary. صفحة الدخول بتستعمل المشترك، وانحذف `PasswordInput` ومفتاحا `login.showPassword` و`login.hidePassword` من `auth-login`. جاهز لـ `feat/account` (1.2).
+- 2026-12-07 — feat/account — `/account/profile` و`/account/password` مسجّلين بـ `nav` مع `sidebar: false` (بيفتحوا من `AccountMenu`)، وصلاحيتهم `/account/*` لكل الأدوار الثلاثة. ما استعملت `parent` ولا `tabs` لأن ما كان واضح كيف الـ breadcrumb بيقرأ `parent`؛ لو بدكم breadcrumb "الحساب > الملف الشخصي" عدّلوها بـ `index.ts` الميزة.
+- 2026-12-07 — feat/account — تخمين من `API_MAP.md` (ما بيحدد الردود): `PUT /users/me` بيرجّع `User`، و`PATCH /users/me/password` ما بنعتمد على ردّه. بعد الحفظ بنعمل invalidate لـ `['auth', 'me']` و`['employees']` فالشريط والبطاقة بيتحدّثوا بدون ما نعتمد على شكل الرد. الاسمين بيتبعتوا دايماً، والهاتف والصورة بس لما يتغيّروا (الصورة 1-255 فما بتتبعت فاضية).
+- 2026-12-07 — feat/account — تخمين: كلمة المرور الحالية الغلط بالـ mock بترجّع 400 `Current password is incorrect`، والصفحة بتعرض "غير صحيحة" لو الرد 400 أو 401 ورسالته فيها "current password"، وغير هيك بتعرض رسائل الباك. لو الباك الحقيقي بيرجّع 401، الـ interceptor بـ `http.ts` بيحاول refresh قبلها، ولازم يتأكد وقت دمج الباك.
+- 2026-12-07 — feat/account — صفحة الملف: المسمى والقسم والمدير من `useEmployeeCard` (بتختفي لو البطاقة ما إجت). تاريخ التعيين ونوع التوظيف مش معروضين (مش بالبطاقة)، ولوحة "مهاراتي" ما انبنت (بتنضاف مع 4.5 feat/skills). ورسالة نجاح تغيير كلمة المرور بدون "سُجّل خروجك من الأجهزة الأخرى" لأن الباك مش مثبت إنه بيعمله.
+- 2026-12-07 — feat/account — الـ mocks (`features/account/mocks.ts`) بتعدّل `mockAccounts` و`mockPeople` بالذاكرة، فالاسم والصورة والكلمة الجديدة بتظهر بالبطاقة وصفحة الدخول، وبترجع لأصلها بإعادة تحميل الصفحة.
