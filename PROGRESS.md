@@ -1,9 +1,9 @@
 # NexusHR Frontend — الحالة
 
-## الوضع الآن (آخر تحديث: 2026-12-01)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)
+## الوضع الآن (آخر تحديث: 2026-12-07)
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input
 - 🔄 حسام: —
-- 🔄 بهاء: feat/auth-login
+- 🔄 بهاء: —
 - ⏭️ التالي: بهاء 1.2 account و1.3 notifications، حسام 1.4 employees و1.5 departments
 
 ## الجدول
@@ -84,3 +84,4 @@
 - 2026-12-06 — feat/auth-login — فروق عن الـ prototype: حذفت حالة "locked" (الباك ما فيه قفل) ورسالة النجاح (الحارس بيحوّل فوراً بعد الدخول). أخطاء الدخول: 401 بيانات غلط، 429 محاولات كثيرة، وأي خطأ ثاني بتنعرض رسائل الباك. أزرار الحسابات التجريبية الثلاثة بتظهر بس مع `VITE_USE_MOCK=true`.
 - 2026-12-06 — feat/auth-login — `Input` المشترك بيحسب مكان الأيقونة (`leading`/`trailing`) والمسافة حسب اتجاه عنصره، فمع `dir="ltr"` على الـ input بصفحة RTL بتتراكب الأيقونة مع النص. الحل بصفحة الدخول: لف الحقل بـ `<div dir="ltr">`. بينفع أي ميزة بتستعمل `Input` مع أيقونة بحقل LTR.
 - 2026-12-06 — feat/auth-login — تسميات الحقول بصفحة الدخول أكبر وأغمق من `Field` الافتراضي (تعديل داخل الفورم فقط). لو بدكم نفس الشي بكل `Field`، برانش `chore/` على `components/ui/Field.tsx`.
+- 2026-12-07 — chore/password-input — بتلغي ملاحظة 2026-12-06 عن `PasswordInput`: صار `PasswordInput` (زر إظهار/إخفاء، ملفوف بـ `<div dir="ltr">`) و`PasswordStrength` (`value` نص، بيعرض شريط القوة وقواعد كلمة المرور) من `@/components/ui`. القواعد بـ `@/lib/password` (`passwordRules` `passwordScore`)، ومفاتيح الترجمة `pw.*` مشتركة بـ `src/i18n/password.ts` ومتاحة بـ `useI18n()` بدون dictionary. صفحة الدخول بتستعمل المشترك، وانحذف `PasswordInput` ومفتاحا `login.showPassword` و`login.hidePassword` من `auth-login`. جاهز لـ `feat/account` (1.2).

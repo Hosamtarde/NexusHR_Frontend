@@ -14,6 +14,4 @@ export const dictionary = defineBi({
   ],
   'login.careersLink': ['اطّلع على الوظائف المتاحة وقدّم طلبك', 'See open positions and apply'],
   'login.footerCopy': ['© {year} NexusHR. جميع الحقوق محفوظة.', '© {year} NexusHR. All rights reserved.'],
-  'login.showPassword': ['إظهار كلمة المرور', 'Show password'],
-  'login.hidePassword': ['إخفاء كلمة المرور', 'Hide password'],
 })

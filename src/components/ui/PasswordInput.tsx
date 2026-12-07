@@ -2,15 +2,14 @@
 import { Eye, EyeOff } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { useI18n } from '@/i18n'
-import { Input } from '@/components/ui'
-import { dictionary } from '../i18n'
+import { Input } from './Field'
 
 interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   invalid?: boolean
 }
 
 export function PasswordInput({ className, ...rest }: PasswordInputProps) {
-  const { t } = useI18n(dictionary)
+  const { t } = useI18n()
   const [show, setShow] = useState(false)
   return (
     <div dir="ltr">
@@ -23,7 +22,7 @@ export function PasswordInput({ className, ...rest }: PasswordInputProps) {
             type="button"
             onClick={() => setShow((value) => !value)}
             className="grid size-7 place-items-center rounded text-ink-500 hover:text-ink-800"
-            aria-label={show ? t('login.hidePassword') : t('login.showPassword')}
+            aria-label={show ? t('pw.hide') : t('pw.show')}
             aria-pressed={show}
           >
             {show ? <EyeOff className="size-4" strokeWidth={1.75} /> : <Eye className="size-4" strokeWidth={1.75} />}

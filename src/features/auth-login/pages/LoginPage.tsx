@@ -1,6 +1,6 @@
 ﻿import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { LogIn, TriangleAlert } from 'lucide-react'
-import { Button, Field, Notice } from '@/components/ui'
+import { Button, Field, Notice, PasswordInput } from '@/components/ui'
 import { useAuth } from '@/app/auth'
 import { useI18n, type TKey } from '@/i18n'
 import { env } from '@/lib/env'
@@ -10,7 +10,6 @@ import { isAppRole, type LoginRequest } from '@/types/auth'
 import { dictionary } from '../i18n'
 import { AuthLayout } from '../components/AuthLayout'
 import { EmailInput } from '../components/EmailInput'
-import { PasswordInput } from '../components/PasswordInput'
 
 type LoginError = { kind: 'invalid' } | { kind: 'throttled' } | { kind: 'server'; messages: string[] }
 
