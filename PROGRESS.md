@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
 ## الوضع الآن (آخر تحديث: 2026-12-07)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications
 - 🔄 حسام: —
 - 🔄 بهاء: —
-- ⏭️ التالي: بهاء 1.3 notifications، حسام 1.4 employees و1.5 departments
+- ⏭️ التالي: بهاء 2.1 requests، حسام 1.4 employees و1.5 departments
 
 ## الجدول
 
@@ -24,7 +24,7 @@
 | 0.5 | feat/shared-components | حسام | ✅ | 2026-12-01 | ⬜ |
 | 1.1 | feat/auth-login | بهاء | ✅ | 2026-12-06 | ⬜ |
 | 1.2 | feat/account | بهاء | ✅ | 2026-12-07 | ⬜ |
-| 1.3 | feat/notifications | بهاء | ⬜ | | ⬜ |
+| 1.3 | feat/notifications | بهاء | ✅ | 2026-12-07 | ⬜ |
 | 1.4 | feat/employees | حسام | ⬜ | | ⬜ |
 | 1.5 | feat/departments | حسام | ⬜ | | ⬜ |
 | 2.1 | feat/requests | بهاء | ⬜ | | ⬜ |
@@ -90,3 +90,8 @@
 - 2026-12-07 — feat/account — تخمين: كلمة المرور الحالية الغلط بالـ mock بترجّع 400 `Current password is incorrect`، والصفحة بتعرض "غير صحيحة" لو الرد 400 أو 401 ورسالته فيها "current password"، وغير هيك بتعرض رسائل الباك. لو الباك الحقيقي بيرجّع 401، الـ interceptor بـ `http.ts` بيحاول refresh قبلها، ولازم يتأكد وقت دمج الباك.
 - 2026-12-07 — feat/account — صفحة الملف: المسمى والقسم والمدير من `useEmployeeCard` (بتختفي لو البطاقة ما إجت). تاريخ التعيين ونوع التوظيف مش معروضين (مش بالبطاقة)، ولوحة "مهاراتي" ما انبنت (بتنضاف مع 4.5 feat/skills). ورسالة نجاح تغيير كلمة المرور بدون "سُجّل خروجك من الأجهزة الأخرى" لأن الباك مش مثبت إنه بيعمله.
 - 2026-12-07 — feat/account — الـ mocks (`features/account/mocks.ts`) بتعدّل `mockAccounts` و`mockPeople` بالذاكرة، فالاسم والصورة والكلمة الجديدة بتظهر بالبطاقة وصفحة الدخول، وبترجع لأصلها بإعادة تحميل الصفحة.
+- 2026-12-07 — feat/notifications — الجرس (`NotificationBell`) مسجّل بـ `topbar: [...]` من `index.ts` بدون لمس ملفات الشريط، و`/notifications` بـ `nav` مع `sidebar: false` وصلاحيته للأدوار الثلاثة. الجرس بيستورد `TileButton` من `@/components/layout/TopbarParts` مباشرة (مش من `index`) لتجنّب استيراد دائري عبر `AppShell`.
+- 2026-12-07 — feat/notifications — تخمين من `API_MAP.md` (ما بيحدد الردود): `GET /notifications/count` بيرجّع `{ count }`، والقائمة `Paginated<AppNotification>`، وردود `PATCH` و`DELETE` ما بنعتمد عليها (بنعمل invalidate لـ `['notifications']`). لازم يتأكدوا وقت دمج الباك.
+- 2026-12-07 — feat/notifications — الباك بيرجّع `title` و`message` نصوص جاهزة (حد أقصى 150 و500)، فما في `render.ts` ولا `params` متل الـ prototype. الـ mock بيخزّنها بالعربي والإنجليزي وبيرجّعها حسب `getLang()` وقت الطلب، وأسماء الأشخاص عربية من `mockPeople`.
+- 2026-12-07 — feat/notifications — الصفحة بتجيب أول 100 إشعار (`page=1&limit=100`) وبتفلتر الكل/غير المقروءة بالواجهة وعدّاد التبويبات منها، فما في ترقيم صفحات. الجرس بيجيب آخر 8، وعدّاده من `/notifications/count` وبيتحدّث كل 60 ثانية وبعد كل تعليم أو حذف.
+- 2026-12-07 — feat/notifications — الـ mocks (`features/notifications/mocks.ts`): نفس إشعارات الـ prototype لكل دور (HR 8، المدير 5، الموظف 7)، بتتعدّل بالذاكرة (تعليم وحذف) وبترجع لأصلها بإعادة تحميل الصفحة. مفاتيح الصفحة `notifications.*`، والجرس بيستعمل مفاتيح `top.*` المشتركة.
