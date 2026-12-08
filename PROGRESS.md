@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
-## الوضع الآن (آخر تحديث: 2026-12-07)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications
+## الوضع الآن (آخر تحديث: 2026-12-08)
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و2.1 requests
 - 🔄 حسام: —
 - 🔄 بهاء: —
-- ⏭️ التالي: بهاء 2.1 requests، حسام 1.4 employees و1.5 departments
+- ⏭️ التالي: بهاء 2.2 leave، حسام 1.4 employees و1.5 departments
 
 ## الجدول
 
@@ -27,7 +27,7 @@
 | 1.3 | feat/notifications | بهاء | ✅ | 2026-12-07 | ⬜ |
 | 1.4 | feat/employees | حسام | ⬜ | | ⬜ |
 | 1.5 | feat/departments | حسام | ⬜ | | ⬜ |
-| 2.1 | feat/requests | بهاء | ⬜ | | ⬜ |
+| 2.1 | feat/requests | بهاء | ✅ | 2026-12-08 | ⬜ |
 | 2.2 | feat/leave | بهاء | ⬜ | | ⬜ |
 | 2.3 | feat/admin | بهاء | ⬜ | | ⬜ |
 | 2.4 | feat/org-chart | حسام | ⬜ | | ⬜ |
@@ -95,3 +95,8 @@
 - 2026-12-07 — feat/notifications — الباك بيرجّع `title` و`message` نصوص جاهزة (حد أقصى 150 و500)، فما في `render.ts` ولا `params` متل الـ prototype. الـ mock بيخزّنها بالعربي والإنجليزي وبيرجّعها حسب `getLang()` وقت الطلب، وأسماء الأشخاص عربية من `mockPeople`.
 - 2026-12-07 — feat/notifications — الصفحة بتجيب أول 100 إشعار (`page=1&limit=100`) وبتفلتر الكل/غير المقروءة بالواجهة وعدّاد التبويبات منها، فما في ترقيم صفحات. الجرس بيجيب آخر 8، وعدّاده من `/notifications/count` وبيتحدّث كل 60 ثانية وبعد كل تعليم أو حذف.
 - 2026-12-07 — feat/notifications — الـ mocks (`features/notifications/mocks.ts`): نفس إشعارات الـ prototype لكل دور (HR 8، المدير 5، الموظف 7)، بتتعدّل بالذاكرة (تعليم وحذف) وبترجع لأصلها بإعادة تحميل الصفحة. مفاتيح الصفحة `notifications.*`، والجرس بيستعمل مفاتيح `top.*` المشتركة.
+- 2026-12-08 — feat/requests — المسارات: `/requests` (طلباتي) و`/requests/new` و`/requests/approvals` و`/requests/all` و`/requests/:id`. صلاحية `approvals` و`all` للـ HR والمدير بس (والمدير بيشوف `all` كـ "طلبات الفريق")، والباقي للأدوار الثلاثة بقواعد صريحة. القائمة الجانبية عنصران: `requests` للـ HR والمدير (يفتح `/requests/approvals` مع badge للمعلّقة، وطلبات المدير نفسه ما بتنعدّ) و`my-requests` للموظف. التابات هلأ بس تبويبات الطلبات الأربعة؛ تابات الأرصدة وأنواع الإجازات بتنضاف بـ 2.2 بتعديل `features/requests/index.ts`. `group: 'work'` تخمين (ما انشاف group البروتوتايب)، وأمر "طلب جديد" بلوحة الأوامر.
+- 2026-12-08 — feat/requests — تخمين من `API_MAP.md` (ما بيحدد الردود): `GET /leave-types` بيرجّع `Paginated<LeaveType>`، و`GET /leave-balances/me` مصفوفة `LeaveBalance[]`، وقائمة الطلبات فيها `user` و`reviewer` (`user_id` `first_name` `last_name` `profile_image`)، و`GET /loan-repayments/loan/:id` بيرجّع `LoanSchedule` (ملخص + `installments`). نصوص الأخطاء بالـ mock تخمين: `No balance calculated for this leave type` و`Insufficient leave balance` و`Only pending requests can be reviewed` و`You cannot review your own request` و`Request with ID {id} not found`. لازم يتأكدوا وقت دمج الباك.
+- 2026-12-08 — feat/requests — فروق عن الـ prototype: القوائم بتجيب `GET /requests?limit=100` مرة وحدة وبتفلتر وبتبحث وبترقّم بالواجهة؛ ما في "تراجع" بعد الاعتماد أو الرفض (الباك ما فيه)؛ زر "ناقش" مؤجل لـ 4.2 messages؛ لوحة دعم القرار بدون كتلة الرصيد (بتحتاج `/leave-balances` للـ HR وبتنضاف بـ 2.2)، والغياب المتداخل محسوب على الطلبات المحمّلة (للمدير فريقه، وللـ HR الكل) مش حسب القسم لأن قائمة الطلبات ما فيها القسم؛ حدود القرض بالنموذج `>= 1` بس (حسب الباك)؛ المرفق بيتبعت اسمه بس بحقل `attachment`؛ ما في `review_notes` لأن الباك بيتجاهله.
+- 2026-12-08 — feat/requests — لـ 2.2 (`feat/leave`): أنواع الإجازات والأرصدة موجودة هلأ جوّا `features/requests` (`useLeaveTypes` و`useMyBalances` بـ `hooks.ts`، ومعالجات `GET /leave-types` و`GET /leave-balances/me` وبيانات الأرصدة بـ `mocks.ts`، ومفاتيح `leaveTypesKey` و`leaveBalancesKey`). لما تبنوا 2.2 انقلوها لـ `features/leave` ووسّعوها (CRUD الأنواع، أرصدة الكل) وخلّوا `requests` يستورد منها. الـ mock بيزيد `used_days` عند اعتماد إجازة مدفوعة.
+- 2026-12-08 — feat/requests — `hooks.ts` بعد أي إنشاء أو مراجعة أو حذف بيعمل invalidate لـ `['requests']` و`['leave-balances']` و`['notifications']`، والـ mocks ما بتولّد إشعارات بين الميزات. روابط اسم الموظف بصفحة التفاصيل (`/employees/:id` للـ HR و`/org-chart/:id` لغيره) متل الـ prototype، وبتفتح 404 لحد ما 1.4 و2.4 يتدمجوا. مفاتيح `req.days` و`req.loanSummary` و`repay.pending` و`repay.paid` مضافة بـ `features/requests/i18n.ts` لأنها مش بالقاموس المشترك، وألوان الحالات (معلّق أصفر، معتمد أخضر، مرفوض أحمر) تخمين.
