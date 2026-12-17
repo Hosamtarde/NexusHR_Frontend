@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
 ## الوضع الآن (آخر تحديث: 2026-12-17)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave
 - 🔄 حسام: —
 - 🔄 بهاء: —
-- ⏭️ التالي: بهاء 2.2 leave
+- ⏭️ التالي: بهاء 2.3 admin
 
 ## الجدول
 
@@ -29,7 +29,7 @@
 | 1.4 | feat/employees | بهاء | ✅ | 2026-12-17 | ⬜ |
 | 1.5 | feat/departments | بهاء | ✅ | 2026-12-17 | ⬜ |
 | 2.1 | feat/requests | بهاء | ✅ | 2026-12-08 | ⬜ |
-| 2.2 | feat/leave | بهاء | ⬜ | | ⬜ |
+| 2.2 | feat/leave | بهاء | ✅ | 2026-12-17 | ⬜ |
 | 2.3 | feat/admin | بهاء | ⬜ | | ⬜ |
 | 2.4 | feat/org-chart | بهاء | ⬜ | | ⬜ |
 | 2.5 | feat/attendance | بهاء | ⬜ | | ⬜ |
@@ -115,3 +115,8 @@
 - 2026-12-17 — feat/departments — فروق عن الـ prototype: جدول أعضاء القسم أعمدته الاسم والمسمى والدور والحالة (بدون الإيميل)، والصف بيفتح `/employees/:id` (مش `/org-chart/:id` لأن الهيكل تبع 2.4)؛ الأعضاء بـ `PersonStack` بدون عدّاد؛ "بدون مدير" خيار بالـ Modal. مفاتيح `em.dept.searchMembers` و`em.dept.hrOnly` و`em.dept.tooLong` مضافة محلياً بـ `features/departments/i18n.ts` (مش بالبروتوتايب).
 - 2026-12-17 — feat/departments — `features/departments` فيها أنواعها وAPI وhooks وmocks كاملة (CRUD) بمفتاح كاش `['departments']` نفسه، وتركت `Department` و`useDepartments` ومعالج `GET /departments` الصغير بـ `features/employees` بدون حذف عشان ما ألمس ميزة مدموجة (بتعدّل الملاحظة السابقة اللي كانت بتقول "انقلوها"). الاثنين بيقرأوا نفس `mockDepartments`. بتنشال النسخة المكررة بـ `chore/` صغير بيخلّي `employees` يستورد من `departments`.
 - 2026-12-17 — feat/departments — الـ mocks (`features/departments/mocks.ts`) بتعدّل `mockDepartments` بالذاكرة وبترجع لأصلها بإعادة تحميل الصفحة. بما إن `MockDepartment.manager_id` رقم إجباري، "بدون مدير" بيتخزّن `0` وبيرجع `null` بالرد. الحذف بيرفض أي قسم عنده موظفين، فالأقسام الستة الأصلية ما بتنحذف (بس الجديدة). كل الطفرات بتعمل invalidate لـ `['departments']`، والحذف كمان لـ `['employees']`.
+- 2026-12-17 — feat/leave — المسارات: `/leave-balances` (أرصدة الكل، HR) و`/leave-balances/me` (رصيدي، الأدوار الثلاثة) و`/leave-balances/types` (أنواع الإجازات، HR) بقواعد صريحة. ما في عنصر قائمة جديد: انضافت التبويبات الثلاثة (`tab.leaveBalances` و`tab.myBalance` و`tab.leaveTypes`) لعنصري `requests` و`my-requests` بتعديل `features/requests/index.ts` (و`paths` فيه `/leave-balances` أصلاً)، فالمدير والموظف بيشوفوا "رصيد إجازاتي" بس.
+- 2026-12-17 — feat/leave — تنفيذ ملاحظة 2.1: انتقلت أنواع الإجازات والأرصدة من `features/requests` لـ `features/leave` (types وapi وhooks وmocks) و`requests` صار يستورد منها (`useLeaveTypes` بـ `labels.ts` وصفحة الطلب الجديد، و`leaveBalancesKey` بـ `hooks.ts`). بيانات المحاكاة المشتركة بـ `features/leave/store.ts` (أنواع وأرصدة بنفس أرقام seed القديمة) وبيستوردها `requests/mocks.ts`، فخصم الأيام عند الاعتماد وفحص الرصيد عند الإنشاء بيشتغلوا على نفس الأرصدة.
+- 2026-12-17 — feat/leave — تخمين من `API_MAP.md` و`api.d.ts` (ما بيحدد الردود): `GET /leave-balances` (HR) بيرجّع `Paginated<LeaveBalance>` ويقبل `year` و`page` و`limit` (الافتراضي بالـ mock السنة الحالية)، و`PUT /leave-balances/:id` بيرجّع `LeaveBalance` وبيعلّمه `is_manual`، و`POST /leave-balances/calculate?year=` بيرجّع `{ updated: number }` (الواجهة بتعرض العدد بالرسالة)، و`POST` و`PUT` أنواع الإجازات بيرجّعوا `LeaveType`، و`DELETE` ما بنعتمد على ردّه. نصوص أخطاء الـ mock تخمين: `Leave type with ID {id} not found` و`Leave balance with ID {id} not found` ورسائل DTO بالـ 400. لازم يتأكدوا وقت دمج الباك (خصوصاً رد `calculate` وسلوك حذف نوع إجازة عليه أرصدة أو طلبات).
+- 2026-12-17 — feat/leave — فروق عن الـ prototype: اسم نوع الإجازة حقل واحد `type_name` (الباك ما فيه اسم عربي وإنجليزي منفصلين، فنموذج النوع فيه خانة اسم وحدة) والأيام الافتراضية عدد صحيح 0-365؛ أرصدة الكل `usePagedList` فالبحث بالاسم وفلتر النوع على الصفحة المحمّلة بس والسنة بتروح للسيرفر (السنة الحالية ± 1)؛ أسماء الموظفين من `GET /employees?limit=100` (HR بس)؛ الـ mock لاحتساب الأرصدة بينشئ أرصدة كل الأنواع المدفوعة والنصف مدفوعة للموظفين الفعّالين للسنة المطلوبة، وما بيلمس المعدَّل يدوياً، والمرحَّل للأنواع اللي بتزيد بالخدمة من متبقي السنة السابقة.
+- 2026-12-17 — feat/leave — لوحة دعم القرار بصفحة الطلب فيها كتلة "رصيد الإجازة" (المتبقي وبعد هذا الطلب) للـ HR بس، لأن `GET /leave-balances` للـ HR فقط (المدير ما بتظهر له الكتلة)، وبتجيب أول 100 رصيد للسنة (سنة بداية الإجازة)، فممكن ما تلاقي رصيد الموظف لو الأرصدة أكثر من 100. الإجازة بدون راتب بتعرض إنها ما بتخصم من الرصيد. مفاتيح `lb.*` و`lt.*` كلها بـ `features/leave/i18n.ts` (و`lb.ds.*` و`lb.empty` و`lt.name` و`lt.errDays` مضافة محلياً، مش بالبروتوتايب). حد الرصيد المنخفض 3 أيام متل البروتوتايب (`LOW_BALANCE_THRESHOLD` بـ `balance.ts`).
