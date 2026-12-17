@@ -1,10 +1,7 @@
 import { http } from '@/lib/http'
-import type { Paginated } from '@/types/common'
 import type {
   CreateRequestBody,
   HrRequest,
-  LeaveBalance,
-  LeaveType,
   LoanSchedule,
   RequestsList,
   RequestsQuery,
@@ -18,6 +15,4 @@ export const requestsApi = {
   review: (id: number, body: ReviewRequestBody) => http.put<HrRequest>(`/requests/${id}/review`, body),
   remove: (id: number) => http.delete<unknown>(`/requests/${id}`),
   schedule: (id: number) => http.get<LoanSchedule>(`/loan-repayments/loan/${id}`),
-  leaveTypes: () => http.get<Paginated<LeaveType>>('/leave-types', { limit: 100 }),
-  myBalances: () => http.get<LeaveBalance[]>('/leave-balances/me'),
 }

@@ -1,10 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { leaveBalancesKey } from '@/features/leave/hooks'
 import { requestsApi } from './api'
 import type { CreateRequestBody, ReviewRequestBody } from './types'
 
 export const requestsKey = ['requests'] as const
-export const leaveTypesKey = ['leave-types'] as const
-export const leaveBalancesKey = ['leave-balances'] as const
 
 export function useRequests() {
   return useQuery({
@@ -28,21 +27,6 @@ export function useLoanSchedule(id: number, enabled: boolean) {
     queryFn: () => requestsApi.schedule(id),
     enabled,
     retry: false,
-  })
-}
-
-export function useLeaveTypes() {
-  return useQuery({
-    queryKey: leaveTypesKey,
-    queryFn: () => requestsApi.leaveTypes(),
-    select: (data) => data.data,
-  })
-}
-
-export function useMyBalances() {
-  return useQuery({
-    queryKey: [...leaveBalancesKey, 'me'],
-    queryFn: () => requestsApi.myBalances(),
   })
 }
 
