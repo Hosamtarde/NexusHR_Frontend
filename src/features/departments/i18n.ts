@@ -7,6 +7,7 @@ export const dictionary = defineBi({
   'em.dept.name': ['اسم القسم', 'Department name'],
   'em.dept.members': ['الموظفون', 'Employees'],
   'em.dept.search': ['ابحث عن قسم', 'Search departments'],
+  'em.dept.searchMembers': ['ابحث بالاسم أو المسمى', 'Search by name or title'],
   'em.dept.empty': ['لا توجد أقسام', 'No departments'],
   'em.dept.saved': ['حُفظ القسم.', 'Department saved.'],
   'em.dept.created': ['أُضيف القسم {name}.', 'Department {name} added.'],
