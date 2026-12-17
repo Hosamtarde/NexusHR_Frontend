@@ -15,6 +15,9 @@ const tabs: NavTab[] = [
   { label: 'tab.myRequests', to: '/requests' },
   { label: 'tab.allRequests', to: '/requests/all', roles: ['hr_admin'] },
   { label: 'tab.teamRequests', to: '/requests/all', roles: ['manager'] },
+  { label: 'tab.leaveBalances', to: '/leave-balances', roles: ['hr_admin'] },
+  { label: 'tab.myBalance', to: '/leave-balances/me' },
+  { label: 'tab.leaveTypes', to: '/leave-balances/types', roles: ['hr_admin'] },
 ]
 
 function useApprovalsBadge() {
