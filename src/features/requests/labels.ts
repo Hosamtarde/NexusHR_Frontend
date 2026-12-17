@@ -1,7 +1,7 @@
+import { useLeaveTypes } from '@/features/leave/hooks'
 import { useI18n } from '@/i18n'
 import { daysBetween, formatDate, formatMoney, formatShortDate } from '@/lib/format'
 import type { Label } from '@/lib/tones'
-import { useLeaveTypes } from './hooks'
 import { dictionary } from './i18n'
 import type { HrRequest, RepaymentStatus, RequestStatus, RequestType } from './types'
 

@@ -6,8 +6,6 @@ export type RequestStatus = 'pending' | 'approved' | 'rejected'
 
 export type RepaymentStatus = 'pending' | 'paid'
 
-export type PaymentType = 'paid' | 'half_paid' | 'unpaid'
-
 export type ReviewDecision = 'approved' | 'rejected'
 
 export interface RequestPerson {
@@ -76,25 +74,6 @@ export interface LoanSchedule {
   is_settled: boolean
   next_due_date: string | null
   installments: LoanInstallment[]
-}
-
-export interface LeaveType {
-  leave_type_id: number
-  type_name: string
-  payment_type: PaymentType
-  default_days: number
-  uses_service_tiers: boolean
-}
-
-export interface LeaveBalance {
-  balance_id: number
-  user_id: number
-  leave_type_id: number
-  year: number
-  total_days: number
-  carried_over: number
-  used_days: number
-  is_manual: boolean
 }
 
 export type RequestsMode = 'pending' | 'mine' | 'all'

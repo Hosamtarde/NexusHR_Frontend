@@ -16,6 +16,7 @@ import {
   StatusBadge,
   useToast,
 } from '@/components/ui'
+import { RequestBalance } from '@/features/leave/components/RequestBalance'
 import { useI18n } from '@/i18n'
 import { daysBetween, formatDate, formatDateTime, formatMoney, fullName } from '@/lib/format'
 import { useLoanSchedule, useRemoveRequest, useRequest, useRequests, useReviewRequest } from '../hooks'
@@ -71,6 +72,7 @@ function Overlaps({ request, all }: { request: HrRequest; all: HrRequest[] }) {
 
 function DecisionSupport({ request, all }: { request: HrRequest; all: HrRequest[] }) {
   const { t } = useI18n(dictionary)
+  const { role } = useAuth()
   const labels = useRequestLabels()
   const earlier = all
     .filter((item) => item.user_id === request.user_id && item.request_id !== request.request_id)
@@ -79,6 +81,15 @@ function DecisionSupport({ request, all }: { request: HrRequest; all: HrRequest[
   return (
     <Panel title={t('rq.ds.title')}>
       <div className="flex flex-col gap-5">
+        {request.request_type === 'leave' && request.leave_type_id !== null && request.start_date && request.end_date && (
+          <RequestBalance
+            userId={request.user_id}
+            leaveTypeId={request.leave_type_id}
+            year={Number(request.start_date.slice(0, 4))}
+            days={daysBetween(request.start_date, request.end_date)}
+            enabled={role === 'hr_admin'}
+          />
+        )}
         <Overlaps request={request} all={all} />
         <div>
           <p className="mb-2 text-sm font-medium text-ink-800">{t('rq.ds.history')}</p>

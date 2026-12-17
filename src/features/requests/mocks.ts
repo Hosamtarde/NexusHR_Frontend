@@ -1,4 +1,5 @@
 import { http } from 'msw'
+import { balances, leaveTypes, remaining } from '@/features/leave/store'
 import { getLang } from '@/i18n/runtime'
 import type { MockAccount } from '@/mocks/accounts'
 import { findPerson, mockPeople } from '@/mocks/people'
@@ -7,11 +8,8 @@ import { api, fail, latency, ok, paginate } from '@/mocks/utils'
 import type {
   CreateRequestBody,
   HrRequest,
-  LeaveBalance,
-  LeaveType,
   LoanInstallment,
   LoanSchedule,
-  PaymentType,
   RequestPerson,
   RequestStatus,
   RequestType,
@@ -75,73 +73,6 @@ const daysBetween = (from: string, to: string) =>
 const money = (value: number) => Math.round(value * 100) / 100
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/
-
-function seeded(seed: number) {
-  let state = seed % 2147483647
-  if (state <= 0) state += 2147483646
-  return () => {
-    state = (state * 16807) % 2147483647
-    return (state - 1) / 2147483646
-  }
-}
-
-interface LeaveTypeSeed {
-  id: number
-  name: Bi
-  payment: PaymentType
-  days: number
-  tiers: boolean
-}
-
-const leaveTypes: LeaveTypeSeed[] = [
-  { id: 1, name: bi('إجازة سنوية', 'Annual leave'), payment: 'paid', days: 14, tiers: true },
-  { id: 2, name: bi('إجازة مرضية', 'Sick leave'), payment: 'paid', days: 14, tiers: false },
-  { id: 3, name: bi('إجازة أمومة', 'Maternity leave'), payment: 'paid', days: 70, tiers: false },
-  { id: 4, name: bi('إجازة بدون راتب', 'Unpaid leave'), payment: 'unpaid', days: 30, tiers: false },
-  { id: 5, name: bi('إجازة حج', 'Hajj leave'), payment: 'paid', days: 10, tiers: false },
-  { id: 6, name: bi('إجازة طارئة', 'Emergency leave'), payment: 'half_paid', days: 3, tiers: false },
-]
-
-const toLeaveType = (item: LeaveTypeSeed): LeaveType => ({
-  leave_type_id: item.id,
-  type_name: item.name[getLang()],
-  payment_type: item.payment,
-  default_days: item.days,
-  uses_service_tiers: item.tiers,
-})
-
-const remaining = (balance: LeaveBalance) => balance.total_days + balance.carried_over - balance.used_days
-
-function buildBalances(): LeaveBalance[] {
-  const list: LeaveBalance[] = []
-  let id = 1
-  for (const person of mockPeople) {
-    if (!person.status) continue
-    const years = 2026 - Number(person.hire_date.slice(0, 4))
-    for (const typeId of [1, 2, 6]) {
-      const type = leaveTypes.find((item) => item.id === typeId)
-      if (!type) continue
-      const random = seeded(person.user_id * 31 + typeId * 997)
-      const total = typeId === 1 ? type.days + (years >= 5 ? 7 : years >= 3 ? 4 : 0) : type.days
-      const carried = typeId === 1 ? Math.floor(random() * 5) : 0
-      let used = Math.floor(random() * (total * 0.85))
-      if (person.user_id === 5 && typeId === 2) used = 12
-      list.push({
-        balance_id: id++,
-        user_id: person.user_id,
-        leave_type_id: typeId,
-        year: 2026,
-        total_days: total,
-        carried_over: carried,
-        used_days: used,
-        is_manual: person.user_id === 9 && typeId === 1,
-      })
-    }
-  }
-  return list
-}
-
-const balances = buildBalances()
 
 const entries: Entry[] = [
   { id: 43, user: 11, type: 'loan', status: 'pending', created: '2026-11-12T05:10:00Z', ar: 'مصاريف علاج طارئة لأحد أفراد الأسرة.', en: 'Urgent medical expenses for a family member.', amount: 3000, months: 10 },
@@ -442,19 +373,5 @@ export const handlers = [
     const installments = schedules.get(id)
     if (!item || !installments) return fail(404, `No repayment schedule found for request ${id}`, `/loan-repayments/loan/${id}`)
     return ok(toSchedule(item, installments))
-  }),
-
-  http.get(api('/leave-types'), async ({ request }) => {
-    await latency()
-    const account = authenticate(request)
-    if (account instanceof Response) return account
-    return ok(paginate(leaveTypes.map(toLeaveType), request))
-  }),
-
-  http.get(api('/leave-balances/me'), async ({ request }) => {
-    await latency()
-    const account = authenticate(request)
-    if (account instanceof Response) return account
-    return ok(balances.filter((item) => item.user_id === account.user_id))
   }),
 ]
