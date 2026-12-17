@@ -1,12 +1,39 @@
+import { Users } from 'lucide-react'
 import { defineFeature } from '@/app/feature'
-import { defineBi } from '@/i18n'
+import { dictionary } from './i18n'
+import EmployeeDetailPage from './pages/EmployeeDetailPage'
+import EmployeeFormPage from './pages/EmployeeFormPage'
+import EmployeeImportPage from './pages/EmployeeImportPage'
+import EmployeesPage from './pages/EmployeesPage'
 
-export const dictionary = defineBi({})
+const hr = ['hr_admin'] as const
 
 export default defineFeature({
   id: 'employees',
-  routes: [],
-  access: [],
-  nav: [],
+  routes: [
+    { path: '/employees', Component: EmployeesPage },
+    { path: '/employees/new', Component: EmployeeFormPage },
+    { path: '/employees/import', Component: EmployeeImportPage },
+    { path: '/employees/:id', Component: EmployeeDetailPage },
+    { path: '/employees/:id/edit', Component: EmployeeFormPage },
+  ],
+  access: [
+    ['/employees', hr],
+    ['/employees/new', hr],
+    ['/employees/import', hr],
+    ['/employees/:id', hr],
+    ['/employees/:id/edit', hr],
+  ],
+  nav: [
+    {
+      id: 'employees',
+      label: 'nav.employees',
+      to: '/employees',
+      icon: Users,
+      group: 'general',
+      paths: ['/employees'],
+      roles: hr,
+    },
+  ],
   dictionary,
 })
