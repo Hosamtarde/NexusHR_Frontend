@@ -1,5 +1,5 @@
 import { Users } from 'lucide-react'
-import { defineFeature } from '@/app/feature'
+import { defineFeature, type NavTab } from '@/app/feature'
 import { dictionary } from './i18n'
 import EmployeeDetailPage from './pages/EmployeeDetailPage'
 import EmployeeFormPage from './pages/EmployeeFormPage'
@@ -7,6 +7,11 @@ import EmployeeImportPage from './pages/EmployeeImportPage'
 import EmployeesPage from './pages/EmployeesPage'
 
 const hr = ['hr_admin'] as const
+
+const tabs: NavTab[] = [
+  { label: 'tab.list', to: '/employees' },
+  { label: 'tab.departments', to: '/employees/departments' },
+]
 
 export default defineFeature({
   id: 'employees',
@@ -32,6 +37,7 @@ export default defineFeature({
       icon: Users,
       group: 'general',
       paths: ['/employees'],
+      tabs,
       roles: hr,
     },
   ],
