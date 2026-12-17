@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
 ## الوضع الآن (آخر تحديث: 2026-12-17)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و2.1 requests
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests
 - 🔄 حسام: —
 - 🔄 بهاء: —
-- ⏭️ التالي: بهاء 1.5 departments ثم 2.2 leave
+- ⏭️ التالي: بهاء 2.2 leave
 
 ## الجدول
 
@@ -27,7 +27,7 @@
 | 1.2 | feat/account | بهاء | ✅ | 2026-12-07 | ⬜ |
 | 1.3 | feat/notifications | بهاء | ✅ | 2026-12-07 | ⬜ |
 | 1.4 | feat/employees | بهاء | ✅ | 2026-12-17 | ⬜ |
-| 1.5 | feat/departments | بهاء | ⬜ | | ⬜ |
+| 1.5 | feat/departments | بهاء | ✅ | 2026-12-17 | ⬜ |
 | 2.1 | feat/requests | بهاء | ✅ | 2026-12-08 | ⬜ |
 | 2.2 | feat/leave | بهاء | ⬜ | | ⬜ |
 | 2.3 | feat/admin | بهاء | ⬜ | | ⬜ |
@@ -109,3 +109,9 @@
 - 2026-12-17 — feat/employees — الاستيراد: صف صف عبر `POST /employees` الحقيقي مع كلمة مؤقتة عشوائية لكل صف، وتصدير `email,temporary_password` مرة وحدة (الملفات بتبدأ بـ BOM لـ Excel). القسم بيتطابق بالاسم الحرفي من `GET /departments`، وتكرار البريد بيتفحص مقابل أول 100 موظف وداخل الملف، والـ 409 من السيرفر هو الحَكَم النهائي.
 - 2026-12-17 — feat/employees — الـ mocks (`features/employees/mocks.ts`) بتعدّل `mockPeople` بالذاكرة (إنشاء وتعديل وحذف ناعم `status=false`) وبترجع لأصلها بإعادة تحميل الصفحة؛ الموظف الجديد ما بينضاف لـ `mockAccounts` فما بيقدر يسجّل دخول؛ الإنشاء بيطلب قسم لأن `MockPerson.department_id` رقم إجباري (الباك بيعتبره اختياري). كل الطفرات بتعمل invalidate لـ `['employees']`.
 - 2026-12-17 — feat/employees — لـ 1.5 (`feat/departments`): `Department` و`useDepartments` و`employeesApi.departments` ومعالج `GET /departments` الصغير موجودين هلأ جوّا `features/employees`. لما تبنوا 1.5 انقلوها لـ `features/departments` ووسّعوها (CRUD) وخلّوا `employees` يستورد منها. روابط `/org-chart/:id` من القائمة بتفتح 404 لحد ما 2.4 يتدمج.
+- 2026-12-17 — feat/departments — المسارات: `/employees/departments` و`/employees/departments/:id` بصلاحية الأدوار الثلاثة (متل البروتوتايب). ما في عنصر قائمة خاص: تبويب "الأقسام" انضاف لعنصر `employees` بـ `features/employees/index.ts` (ظاهر للـ HR بس لأن العنصر `hr_admin`). المدير والموظف بيوصلوا للصفحة بالرابط لحد ما 2.4 وميزة الفريق يسجّلوا عناصر قائمتهم بنفس التبويب (بالبروتوتايب: عنصر `team` للمدير وعنصر `org` للموظف).
+- 2026-12-17 — feat/departments — تخمين من `API_MAP.md` (ما بيحدد الردود): `GET /departments` مصفوفة `Department[]`، و`POST` و`PUT` بيرجّعوا `Department`، و`manager_id` اختياري ويقبل `null` عند التعديل لإزالة المدير، و`DELETE` ما بنعتمد على ردّه. نصوص أخطاء الـ mock تخمين: `Department with ID {id} not found` و`Department has employees` (409 عند حذف قسم فيه موظفين) و`manager_id must reference an existing user`. لازم يتأكدوا وقت دمج الباك (خصوصاً سلوك حذف قسم فيه موظفين).
+- 2026-12-17 — feat/departments — الأعضاء: `PLAN.md` ما فيه غير `/departments`، فالأعضاء والمدراء المقترحين للـ Modal من `GET /employees` (HR بس، أول 100). المدير والموظف بيشوفوا الاسم والمدير بدون عمود الأعضاء وبدون جدول أعضاء بالتفاصيل (رسالة "لـ HR فقط"). لما 2.4 يبني `GET /org-chart/list?departmentId=` (مفتوح لكل الأدوار) بدّلوا مصدر الأعضاء (`useDepartmentMembers` بـ `features/departments/hooks.ts`) وفعّلوه لكل الأدوار. اسم المدير وصورته من `useEmployeeCard(manager_id)`.
+- 2026-12-17 — feat/departments — فروق عن الـ prototype: جدول أعضاء القسم أعمدته الاسم والمسمى والدور والحالة (بدون الإيميل)، والصف بيفتح `/employees/:id` (مش `/org-chart/:id` لأن الهيكل تبع 2.4)؛ الأعضاء بـ `PersonStack` بدون عدّاد؛ "بدون مدير" خيار بالـ Modal. مفاتيح `em.dept.searchMembers` و`em.dept.hrOnly` و`em.dept.tooLong` مضافة محلياً بـ `features/departments/i18n.ts` (مش بالبروتوتايب).
+- 2026-12-17 — feat/departments — `features/departments` فيها أنواعها وAPI وhooks وmocks كاملة (CRUD) بمفتاح كاش `['departments']` نفسه، وتركت `Department` و`useDepartments` ومعالج `GET /departments` الصغير بـ `features/employees` بدون حذف عشان ما ألمس ميزة مدموجة (بتعدّل الملاحظة السابقة اللي كانت بتقول "انقلوها"). الاثنين بيقرأوا نفس `mockDepartments`. بتنشال النسخة المكررة بـ `chore/` صغير بيخلّي `employees` يستورد من `departments`.
+- 2026-12-17 — feat/departments — الـ mocks (`features/departments/mocks.ts`) بتعدّل `mockDepartments` بالذاكرة وبترجع لأصلها بإعادة تحميل الصفحة. بما إن `MockDepartment.manager_id` رقم إجباري، "بدون مدير" بيتخزّن `0` وبيرجع `null` بالرد. الحذف بيرفض أي قسم عنده موظفين، فالأقسام الستة الأصلية ما بتنحذف (بس الجديدة). كل الطفرات بتعمل invalidate لـ `['departments']`، والحذف كمان لـ `['employees']`.
