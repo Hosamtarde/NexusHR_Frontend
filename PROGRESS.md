@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
-## الوضع الآن (آخر تحديث: 2026-12-17)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave
+## الوضع الآن (آخر تحديث: 2026-12-19)
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin
 - 🔄 حسام: —
 - 🔄 بهاء: —
-- ⏭️ التالي: بهاء 2.3 admin
+- ⏭️ التالي: بهاء 2.4 org-chart
 
 ## الجدول
 
@@ -30,7 +30,7 @@
 | 1.5 | feat/departments | بهاء | ✅ | 2026-12-17 | ⬜ |
 | 2.1 | feat/requests | بهاء | ✅ | 2026-12-08 | ⬜ |
 | 2.2 | feat/leave | بهاء | ✅ | 2026-12-17 | ⬜ |
-| 2.3 | feat/admin | بهاء | ⬜ | | ⬜ |
+| 2.3 | feat/admin | بهاء | ✅ | 2026-12-19 | ⬜ |
 | 2.4 | feat/org-chart | بهاء | ⬜ | | ⬜ |
 | 2.5 | feat/attendance | بهاء | ⬜ | | ⬜ |
 | 2.6 | feat/tasks | بهاء | ⬜ | | ⬜ |
@@ -120,3 +120,7 @@
 - 2026-12-17 — feat/leave — تخمين من `API_MAP.md` و`api.d.ts` (ما بيحدد الردود): `GET /leave-balances` (HR) بيرجّع `Paginated<LeaveBalance>` ويقبل `year` و`page` و`limit` (الافتراضي بالـ mock السنة الحالية)، و`PUT /leave-balances/:id` بيرجّع `LeaveBalance` وبيعلّمه `is_manual`، و`POST /leave-balances/calculate?year=` بيرجّع `{ updated: number }` (الواجهة بتعرض العدد بالرسالة)، و`POST` و`PUT` أنواع الإجازات بيرجّعوا `LeaveType`، و`DELETE` ما بنعتمد على ردّه. نصوص أخطاء الـ mock تخمين: `Leave type with ID {id} not found` و`Leave balance with ID {id} not found` ورسائل DTO بالـ 400. لازم يتأكدوا وقت دمج الباك (خصوصاً رد `calculate` وسلوك حذف نوع إجازة عليه أرصدة أو طلبات).
 - 2026-12-17 — feat/leave — فروق عن الـ prototype: اسم نوع الإجازة حقل واحد `type_name` (الباك ما فيه اسم عربي وإنجليزي منفصلين، فنموذج النوع فيه خانة اسم وحدة) والأيام الافتراضية عدد صحيح 0-365؛ أرصدة الكل `usePagedList` فالبحث بالاسم وفلتر النوع على الصفحة المحمّلة بس والسنة بتروح للسيرفر (السنة الحالية ± 1)؛ أسماء الموظفين من `GET /employees?limit=100` (HR بس)؛ الـ mock لاحتساب الأرصدة بينشئ أرصدة كل الأنواع المدفوعة والنصف مدفوعة للموظفين الفعّالين للسنة المطلوبة، وما بيلمس المعدَّل يدوياً، والمرحَّل للأنواع اللي بتزيد بالخدمة من متبقي السنة السابقة.
 - 2026-12-17 — feat/leave — لوحة دعم القرار بصفحة الطلب فيها كتلة "رصيد الإجازة" (المتبقي وبعد هذا الطلب) للـ HR بس، لأن `GET /leave-balances` للـ HR فقط (المدير ما بتظهر له الكتلة)، وبتجيب أول 100 رصيد للسنة (سنة بداية الإجازة)، فممكن ما تلاقي رصيد الموظف لو الأرصدة أكثر من 100. الإجازة بدون راتب بتعرض إنها ما بتخصم من الرصيد. مفاتيح `lb.*` و`lt.*` كلها بـ `features/leave/i18n.ts` (و`lb.ds.*` و`lb.empty` و`lt.name` و`lt.errDays` مضافة محلياً، مش بالبروتوتايب). حد الرصيد المنخفض 3 أيام متل البروتوتايب (`LOW_BALANCE_THRESHOLD` بـ `balance.ts`).
+- 2026-12-19 — feat/admin — المسارات: `/admin/users` و`/admin/activity-logs` لـ HR فقط بقواعد صريحة. عنصران بالقائمة (`users` و`activity`) تحت مجموعة `admin` (`group.admin`) بنفس أيقونات البروتوتايب (`ShieldCheck` و`ScrollText`) مع `parent: 'group.admin'` متل البروتوتايب، ومفاتيح `tab.users` و`tab.activityLog` من القاموس المشترك.
+- 2026-12-19 — feat/admin — تخمين من `API_MAP.md` (ما بيحدد الردود): `GET /activity-logs` بيرجّع `Paginated<ActivityLog>`، و`PATCH /users/:id/role` (body: `{ role }`) ما بنعتمد على ردّه (بنعمل invalidate لـ `['employees']` و`['activity-logs']` و`['auth', 'me']`). رسائل أخطاء الـ mock تخمين: `User with ID {id} not found` و`You cannot change the role of the last HR admin` (400، حماية آخر مسؤول موارد بشرية من البروتوتايب، مش موثّقة بالباك). لازم يتأكدوا وقت دمج الباك إذا الباك بيمنعها.
+- 2026-12-19 — feat/admin — فروق عن الـ prototype: المستخدمين من `GET /employees` (`usePagedList`) فالبحث والفلاتر والترتيب على الصفحة المحمّلة بس؛ الحالة للعرض بس والأدوار المتاحة بالقائمة المنسدلة الثلاثة (الموظف والمدير والـ HR)؛ حماية آخر مسؤول بالـ mock مش بالواجهة (الرسالة بتنعرض من الرد)؛ سجل النشاط أسماء مستخدميه من `GET /employees?limit=100` وفلتر القسم من قائمة ثابتة بالأقسام المعروفة بالبروتوتايب (أي قسم غير معروف بيعرض اسمه الخام)؛ مفاتيح `st.act.*` (إنشاء وتعديل وحذف) مضافة محلياً بـ `features/admin/i18n.ts` لأنها مش بالقاموس المشترك، وما في `st.users.lastAdmin` لأن الرسالة بتجي من الرد.
+- 2026-12-19 — feat/admin — الـ mocks (`features/admin/mocks.ts`): سجلات البروتوتايب كـ seed (الأحدث أولاً)، وتغيير الدور بيعدّل `mockPeople` وحسابات الدخول (`mockAccounts`) للحسابات الثلاثة وبيضيف سجل نشاط `PATCH /users/:id/role`. الميزات الثانية ما بتكتب سجلات بين الميزات، والتغييرات بترجع لأصلها بإعادة تحميل الصفحة. `user_id` بالسجل مكتوب `number | null` بس لأن البروتوتايب فيه سجلات "النظام".
