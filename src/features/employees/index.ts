@@ -11,6 +11,7 @@ const hr = ['hr_admin'] as const
 const tabs: NavTab[] = [
   { label: 'tab.list', to: '/employees' },
   { label: 'tab.departments', to: '/employees/departments' },
+  { label: 'tab.orgChart', to: '/org-chart' },
 ]
 
 export default defineFeature({
@@ -36,7 +37,7 @@ export default defineFeature({
       to: '/employees',
       icon: Users,
       group: 'general',
-      paths: ['/employees'],
+      paths: ['/employees', '/org-chart'],
       tabs,
       roles: hr,
     },

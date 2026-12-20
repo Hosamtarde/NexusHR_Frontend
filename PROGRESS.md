@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
-## الوضع الآن (آخر تحديث: 2026-12-19)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin
+## الوضع الآن (آخر تحديث: 2026-12-20)
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart
 - 🔄 حسام: —
 - 🔄 بهاء: —
-- ⏭️ التالي: بهاء 2.4 org-chart
+- ⏭️ التالي: بهاء 2.5 attendance
 
 ## الجدول
 
@@ -31,7 +31,7 @@
 | 2.1 | feat/requests | بهاء | ✅ | 2026-12-08 | ⬜ |
 | 2.2 | feat/leave | بهاء | ✅ | 2026-12-17 | ⬜ |
 | 2.3 | feat/admin | بهاء | ✅ | 2026-12-19 | ⬜ |
-| 2.4 | feat/org-chart | بهاء | ⬜ | | ⬜ |
+| 2.4 | feat/org-chart | بهاء | ✅ | 2026-12-20 | ⬜ |
 | 2.5 | feat/attendance | بهاء | ⬜ | | ⬜ |
 | 2.6 | feat/tasks | بهاء | ⬜ | | ⬜ |
 | 3.1 | feat/recruitment | بهاء | ⬜ | | ⬜ |
@@ -124,3 +124,8 @@
 - 2026-12-19 — feat/admin — تخمين من `API_MAP.md` (ما بيحدد الردود): `GET /activity-logs` بيرجّع `Paginated<ActivityLog>`، و`PATCH /users/:id/role` (body: `{ role }`) ما بنعتمد على ردّه (بنعمل invalidate لـ `['employees']` و`['activity-logs']` و`['auth', 'me']`). رسائل أخطاء الـ mock تخمين: `User with ID {id} not found` و`You cannot change the role of the last HR admin` (400، حماية آخر مسؤول موارد بشرية من البروتوتايب، مش موثّقة بالباك). لازم يتأكدوا وقت دمج الباك إذا الباك بيمنعها.
 - 2026-12-19 — feat/admin — فروق عن الـ prototype: المستخدمين من `GET /employees` (`usePagedList`) فالبحث والفلاتر والترتيب على الصفحة المحمّلة بس؛ الحالة للعرض بس والأدوار المتاحة بالقائمة المنسدلة الثلاثة (الموظف والمدير والـ HR)؛ حماية آخر مسؤول بالـ mock مش بالواجهة (الرسالة بتنعرض من الرد)؛ سجل النشاط أسماء مستخدميه من `GET /employees?limit=100` وفلتر القسم من قائمة ثابتة بالأقسام المعروفة بالبروتوتايب (أي قسم غير معروف بيعرض اسمه الخام)؛ مفاتيح `st.act.*` (إنشاء وتعديل وحذف) مضافة محلياً بـ `features/admin/i18n.ts` لأنها مش بالقاموس المشترك، وما في `st.users.lastAdmin` لأن الرسالة بتجي من الرد.
 - 2026-12-19 — feat/admin — الـ mocks (`features/admin/mocks.ts`): سجلات البروتوتايب كـ seed (الأحدث أولاً)، وتغيير الدور بيعدّل `mockPeople` وحسابات الدخول (`mockAccounts`) للحسابات الثلاثة وبيضيف سجل نشاط `PATCH /users/:id/role`. الميزات الثانية ما بتكتب سجلات بين الميزات، والتغييرات بترجع لأصلها بإعادة تحميل الصفحة. `user_id` بالسجل مكتوب `number | null` بس لأن البروتوتايب فيه سجلات "النظام".
+- 2026-12-20 — feat/org-chart — المسارات: `/org-chart` و`/org-chart/me` و`/org-chart/:userId` لكل الأدوار، و`/team` للمدير فقط. القائمة: عنصر `team` ("فريقي") للمدير بتبويبات الفريق والأقسام والهيكل، وعنصر `org` ("المؤسسة") للموظف بتبويبي الهيكل والأقسام، وللـ HR أضفت تبويب "الهيكل التنظيمي" لعنصر `employees` بتعديل `features/employees/index.ts` (التبويب و`paths`) متل ما عملنا بتبويبات leave. صفحة `OrgChartPage` ملفوفة بغلاف `key` على `userId` عشان التنقل بين `/org-chart/5` و`/org-chart/7` ما يخلي حالة الفرع القديمة. العروض (مخطط وقائمة ودائرتي) بـ `?view=list|me`، و`/org-chart/me` بتفتح "دائرتي".
+- 2026-12-20 — feat/org-chart — تخمين من `API_MAP.md` (ما بيحدد أشكال الردود إلا القائمة): `GET /org-chart` و`/org-chart/:userId` بيرجّعوا `OrgNode` (حقول الشخص `user_id` و`name` و`role` و`position` و`department_name` + `directReports` رقم + `children`)، و`GET /org-chart/me` بيرجّع `{ self, manager, peers, directReports, chain }` والـ `chain` من الجذر نزولاً بدون الشخص نفسه، و`GET /org-chart/list` حقوله من `API_MAP.md` بالحرف (مع `q` و`departmentId` و`managerId` و`page` و`limit`)، و`PUT /org-chart/:userId/manager` (body: `{ managerId }`) ما بنعتمد على ردّه (بنعمل invalidate لـ `['org-chart']` و`['employees']`). رسائل أخطاء الـ mock تخمين: `User with ID {id} not found` و`This change would create a cycle in the org chart` و`Only one person can have no manager` (400) و`limit must not be greater than 100` و`q must be shorter than or equal to 100 characters`. لازم يتأكدوا منها وقت دمج الباك.
+- 2026-12-20 — feat/org-chart — فروق عن الـ prototype: الشجرة بتيجي من الباك بعمق 2، و"فتح الفرع" بيطلب `GET /org-chart/:userId` (البروتوتايب كان يحمّل كل الشجرة من الـ store)، وزر "موقعي" بيستخدم `chain` من `/org-chart/me` وبيفتح فرع الجد (على بُعد مستويين) وبيوسّط. شلت أنيميشن النبض (`org-pulse`) لأن الـ keyframes مش موجودة عندنا. عرض القائمة: `usePagedList` فالبحث والفلاتر والترتيب على الصفحة المحمّلة بس، وفلتر المدير من أول 100 صف، وما في زر "موقعي" بالقائمة (بس شارة "أنت"). حوار تغيير المدير بيجيب المرشحين من أول 100 صف ويستثني الشخص ومرؤوسيه، والباك (والـ mock) بيرفض الحلقة وإلغاء الجذر كمان وبنعرض رسالتهم. إشعار `manager_changed` وسجل النشاط ما بينكتبوا من الـ mock (حسب `API_MAP.md` الباك هو اللي بيرسل الإشعار).
+- 2026-12-20 — feat/org-chart — صفحة الفريق: من `GET /org-chart/list?managerId=<أنا>` بالأعمدة الاسم والمنصب والقسم، والصف بيفتح فرعه بالهيكل (`/org-chart/:id`) مش `/attendance/employee/:id` متل البروتوتايب لأن الحضور لسا ما انبنى. أعمدة حضور اليوم والمهام المفتوحة والطلبات المعلّقة (`em.team.today` و`openTasks` و`pending`) بتنضاف بـ 2.5 و2.6. مفاتيح i18n ببادئة `oc.` لأن مفاتيح `em.*` معرّفة بقواميس `employees` و`departments` (مثلاً `em.form.noManager` عند `departments`). ممكن لاحقاً تحويل مصدر أعضاء القسم من `features/departments` لـ `GET /org-chart/list?departmentId=` (خارج 2.4).
+- 2026-12-20 — feat/org-chart — ملاحظة عملية: ملف `components/OrgChartView.tsx` انعمل فاضي بكوميت 5 (اللصق الطويل انقطع بالتيرمنال) وانصلح بكوميت 7 مع الصفحة. بعد كل كتابة ملف طويل نتأكد من حجمه بـ `(Get-Item <path>).Length`.
