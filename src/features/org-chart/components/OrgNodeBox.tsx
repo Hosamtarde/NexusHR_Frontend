@@ -37,17 +37,17 @@ export function OrgNodeBox({ node, to, isMe, onPath, highlight, atLimit, onOpen 
           {t('oc.you')}
         </span>
       )}
-      <PersonHover userId={node.user_id} to={to} label={node.name} className="group flex min-w-0 items-center gap-4">
+      <PersonHover userId={node.user_id} to={to} label={node.name} className="group flex min-w-0 items-center gap-3">
         <PersonAvatar firstName={node.name.split(' ')[0]} size="md" />
         <span className="min-w-0 text-start">
-          <span className="block truncate text-[15px] font-semibold text-ink-900 group-hover:text-brand-700 group-hover:underline">
+          <span className="block truncate px-1 text-[15px] font-semibold text-ink-900 group-hover:text-brand-700 group-hover:underline">
             {node.name}
           </span>
-          {node.position && <span className="block truncate text-xs text-ink-500">{node.position}</span>}
+          {node.position && <span className="block truncate px-1 text-xs text-ink-500">{node.position}</span>}
         </span>
       </PersonHover>
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="truncate text-ink-500">{node.department_name ?? '—'}</span>
+        <span className="truncate px-1 text-ink-500">{node.department_name ?? '—'}</span>
         {node.directReports > 0 && (
           <span className="tabular shrink-0 rounded-full bg-brand-50 px-2 py-0.5 font-semibold text-brand-700">
             {t('oc.reports', { n: node.directReports })}
