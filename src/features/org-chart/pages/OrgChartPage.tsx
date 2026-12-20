@@ -9,7 +9,7 @@ import { OrgListView } from '../components/OrgListView'
 import { dictionary } from '../i18n'
 import { orgViews, type OrgView } from '../types'
 
-export default function OrgChartPage() {
+function OrgChartScreen() {
   const { t } = useI18n(dictionary)
   const navigate = useNavigate()
   const params = useParams()
@@ -54,4 +54,9 @@ export default function OrgChartPage() {
       {view === 'me' && <OrgCircleView />}
     </div>
   )
+}
+
+export default function OrgChartPage() {
+  const { userId } = useParams()
+  return <OrgChartScreen key={userId ?? 'root'} />
 }
