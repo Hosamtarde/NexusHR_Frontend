@@ -148,7 +148,7 @@ export function OrgChartView({ branchId, onOpen, auto }: OrgChartViewProps) {
           onPointerMove={move}
           onPointerUp={up}
           onPointerCancel={up}
-          className="scrollbar-thin h-[min(72vh,760px)] min-h-[520px] cursor-grab touch-none overflow-auto bg-ink-25 active:cursor-grabbing"
+          className="scrollbar-thin h-[min(72vh,760px)] min-h-[520px] cursor-grab touch-none overflow-auto bg-ink-100 active:cursor-grabbing"
           dir="ltr"
         >
           <div className="inline-block min-w-full px-[35vw] pt-10 pb-[45vh]" style={{ zoom }}>
