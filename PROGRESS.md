@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
-## الوضع الآن (آخر تحديث: 2026-12-20)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart
+## الوضع الآن (آخر تحديث: 2026-12-22)
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance
 - 🔄 حسام: —
 - 🔄 بهاء: —
-- ⏭️ التالي: بهاء 2.5 attendance
+- ⏭️ التالي: بهاء 2.6 tasks
 
 ## الجدول
 
@@ -32,7 +32,7 @@
 | 2.2 | feat/leave | بهاء | ✅ | 2026-12-17 | ⬜ |
 | 2.3 | feat/admin | بهاء | ✅ | 2026-12-19 | ⬜ |
 | 2.4 | feat/org-chart | بهاء | ✅ | 2026-12-20 | ⬜ |
-| 2.5 | feat/attendance | بهاء | ⬜ | | ⬜ |
+| 2.5 | feat/attendance | بهاء | ✅ | 2026-12-22 | ⬜ |
 | 2.6 | feat/tasks | بهاء | ⬜ | | ⬜ |
 | 3.1 | feat/recruitment | بهاء | ⬜ | | ⬜ |
 | 3.2 | feat/performance | بهاء | ⬜ | | ⬜ |
@@ -131,3 +131,10 @@
 - 2026-12-20 — feat/org-chart — ملاحظة عملية: ملف `components/OrgChartView.tsx` انعمل فاضي بكوميت 5 (اللصق الطويل انقطع بالتيرمنال) وانصلح بكوميت 7 مع الصفحة. بعد كل كتابة ملف طويل نتأكد من حجمه بـ `(Get-Item <path>).Length`.
 - 2026-12-20 — fix/org-chart — تصليحات واجهة بعد الاختبار اليدوي: بطاقة العقدة (`OrgNodeBox`) صارت تركّب `PersonHover` و`PersonAvatar` مباشرة بدل `PersonCell` عشان مسافة 12px بين الأفاتار والاسم، وأضفت `px-1` على سطور الاسم والمنصب والقسم لأن `truncate` (يعني `overflow: hidden`) كان يقصّ ذيل الحرف العربي الأخير (مثل الراء) بالواجهة الإنجليزية. توضيح العقد: إطار `border-ink-300` وظل `shadow-md`، وخلفية منطقة المخطط `bg-ink-100` بدل `bg-ink-25`.
 - 2026-12-20 — fix/org-chart — ملاحظة للمشترك: `PersonCell` (`components/shared/Person.tsx`) يستخدم `truncate` بدون حشوة، فنفس قصّ ذيل الحروف العربية ممكن يظهر بالواجهة الإنجليزية بكل شاشة بتستخدمه (قوائم الموظفين وغيرها، وعرض القائمة والفريق بالهيكل). ما عدّلناه لأنه مجلد مشترك (`components`) وبدّه موافقة بالخطة؛ التصليح المقترح حشوة أفقية صغيرة على سطر الاسم والعنوان الفرعي.
+- 2026-12-22 — feat/attendance — المسارات: `/attendance` للأدوار الثلاثة و`/attendance/employee/:id` للـ HR والمدير بقواعد صريحة. القائمة عنصران: `attendance` للـ HR والمدير و`my-attendance` ("حضوري") للموظف، و`group: 'work'` تخمين. ما سجّلت `commands` (تسجيل حضور وانصراف بلوحة الأوامر) لأنها بتحتاج تعديل ملفات مشتركة، وسقطت شارة "لم يسجلوا" من البروتوتايب لأن الباك ما بيرجّع سجلات غياب وما بنعرف نطاق المدير.
+- 2026-12-22 — feat/attendance — تخمين من `API_MAP.md` (ما بيحدد الردود): `POST /attendance/check-in` و`check-out` بيرجّعوا سجل الحضور (201) بحقول الكيان، و`GET /attendance` و`GET /attendance/employee/:id` بيرجّعوا `Paginated<AttendanceRecord>`، والأوقات `HH:mm:ss`. نصوص أخطاء الـ mock تخمين: `You have already checked in today` و`You have not checked in today` و`You have already checked out today` و`Employee not found` و`Forbidden resource`. التأخر بعد 08:15 حسب `API_MAP.md`. لازم يتأكدوا وقت دمج الباك.
+- 2026-12-22 — feat/attendance — الموظف بيشوف بطاقة دوام اليوم بس (الباك بيرفض `GET /attendance` للموظف وما في سجل تاريخ له). حالة اليوم الابتدائية من `todayStatus` بالبطاقة، والأوقات من رد `POST` بنفس الجلسة (كاش `['attendance','today']`). بعد إعادة تحميل الصفحة ما بنعرف إذا الانصراف تسجّل، فبنعرض زر الانصراف والباك بيرد بخطأ بيظهر بتوست.
+- 2026-12-22 — feat/attendance — القوائم: كل شاشة بتجيب أول 100 سجل (`page=1&limit=100`) وبتطبّق اليوم والقسم والحالة والبحث والترتيب والترقيم بالواجهة، لأن الباك ما بياخد غير `page` و`limit`. بتبويب "كل الموظفين" اختيار اليوم محصور بالأيام المحمّلة (الافتراضي أحدث يوم)، وعند HR ممكن تغطي 100 سجل أيام قليلة بس. أسماء الموظفين وأقسامهم من `GET /org-chart/list?limit=100`. صفحة الموظف: من/إلى افتراضيها كامل المدى المحمّل مش آخر 30 يوم.
+- 2026-12-22 — feat/attendance — تخمين: تبويب "سجلي" للمدير والـ HR بيستخدم `GET /attendance/employee/<رقمي>` (كونه مسموح على النفس مش موثّق بـ `API_MAP.md`، ولازم يتأكدوا). صفحة حضور موظف بتعرض "لا تملك صلاحية" لأي خطأ (403 أو 404 أو شبكة) لأننا ما ميّزنا شكل `ApiError`.
+- 2026-12-22 — feat/attendance — الـ mocks (`features/attendance/mocks.ts`): 75 يوم (بدون الجمعة والسبت) لكل موظف فعّال، وحالة اليوم من `mockPeople.today` عشان تتطابق مع البطاقة، وتسجيل الحضور بيعدّل `today` للشخص. وقت التسجيل هو الساعة الحقيقية فممكن يطلع "متأخر" حسب وقت التجربة. بترجع لأصلها بإعادة تحميل الصفحة.
+- 2026-12-22 — feat/attendance — ما انعمل بـ 2.5 (خارج نطاق الميزة، بدّه تعديل ميزات ثانية): عمود حضور اليوم بصفحة الفريق (`em.team.today` بـ `features/org-chart`) وتبويب الحضور بصفحة الموظف (`EmployeeDetailPage.tsx` بـ `features/employees`).
