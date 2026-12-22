@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { attendanceApi } from './api'
 import type { AttendanceRecord } from './types'
 
+export const attendanceWindow = 100
+
 export const attendanceKeys = {
   all: ['attendance'] as const,
   today: ['attendance', 'today'] as const,
@@ -17,6 +19,22 @@ export function useTodayRecord() {
     staleTime: Infinity,
     gcTime: Infinity,
     enabled: false,
+  })
+}
+
+export function useAttendanceList(enabled = true) {
+  return useQuery({
+    queryKey: [...attendanceKeys.list, attendanceWindow],
+    queryFn: () => attendanceApi.list({ page: 1, limit: attendanceWindow }),
+    enabled,
+  })
+}
+
+export function useEmployeeAttendance(userId: number, enabled = true) {
+  return useQuery({
+    queryKey: [...attendanceKeys.employee(userId), attendanceWindow],
+    queryFn: () => attendanceApi.byEmployee(userId, { page: 1, limit: attendanceWindow }),
+    enabled,
   })
 }
 
