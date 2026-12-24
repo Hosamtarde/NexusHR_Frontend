@@ -1,9 +1,9 @@
 # NexusHR Frontend — الحالة
 
 ## الوضع الآن (آخر تحديث: 2026-12-24)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks، و3.1 recruitment، و3.2 performance
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks، و3.1 recruitment، و3.2 performance و3.3 payroll
 - 🔄 حسام: —
-- 🔄 بهاء: 3.3 payroll
+- 🔄 بهاء: —
 - ⏭️ التالي: بهاء 3.4 reports
 
 ## الجدول
@@ -36,7 +36,7 @@
 | 2.6 | feat/tasks | بهاء | ✅ | 2026-12-22 | ⬜ |
 | 3.1 | feat/recruitment | بهاء | ✅ | 2026-12-24 | ⬜ |
 | 3.2 | feat/performance | بهاء | ✅ | 2026-12-24 | ⬜ |
-| 3.3 | feat/payroll | بهاء | 🔄 | 2026-12-24 | ⬜ |
+| 3.3 | feat/payroll | بهاء | ✅ | 2026-12-24 | ⬜ |
 | 3.4 | feat/reports | بهاء | ⬜ | | ⬜ |
 | 4.1 | feat/dashboard | بهاء | ⬜ | | ⬜ |
 | 4.2 | feat/messages | بهاء | ⬜ | | ⬜ (يحتاج Rocket.Chat) |
@@ -159,3 +159,8 @@
 - 2026-12-24 — feat/performance — فروق عن الـ prototype: النتيجة النهائية `Σ (الدرجة ÷ القصوى × الوزن)` والتقدير (ممتاز من 90، جيد جداً من 75، جيد من 60، وغير هيك يحتاج تحسين) محسوبين بالواجهة من `utils.ts`؛ النافذة الزمنية ما بنتحقق منها بالواجهة (الباك هو الحَكَم) والرفض بيظهر بتوست؛ أسماء الموظفين من `GET /org-chart/list?limit=100` فمن بره أول 100 بيطلع بدون اسم (`PersonCell` ما بيحلّ الاسم من `userId`، لازم `name` جاهز)؛ التفعيل والإغلاق وإعادة الفتح بدون نافذة تأكيد متل البروتوتايب (إعادة الفتح بتمسح الدرجات)؛ الفئات والخطط بتنجاب أول 100 وبتنفلتر وبتنبحث بالواجهة.
 - 2026-12-24 — feat/performance — الـ mocks (`features/performance/mocks.ts`): 6 فئات (وحدة معطّلة) و3 خطط (الربع الثالث مغلقة، والربع الرابع فعّالة، ومسودة لقسم المبيعات) بتواريخ مزاحة لتاريخ اليوم الحقيقي فنافذة التقييم الفعّالة مفتوحة، وتقييمات مُسلَّمة للخطة المغلقة ولبعض موظفي الخطة الفعّالة والباقي معلّق (المقيِّم المدير المباشر أو الـ HR). تفعيل الخطة بيولّد تقييمات معلّقة لموظفي نطاقها (عدا الـ HR لما ما في قسم). الإشعارات وسجل النشاط ما بينكتبوا من الـ mock. بترجع لأصلها بإعادة تحميل الصفحة.
 - 2026-12-24 — feat/performance — ما انعمل بـ 3.2 (خارج نطاق الميزة، بدّه تعديل ميزات ثانية): تبويب الأداء بصفحة الموظف (`EmployeeDetailPage.tsx` بـ `features/employees`)، و`employeeReviews` (`GET /performance/reviews/employee/:userId`) جاهز بـ `api.ts` بس بدون hook.
+- 2026-12-24 — feat/payroll — ما في route لقائمة الدفعات بالباك، فصفحة `/payroll` بتجمّع القسائم حسب الشهر عند الفرونت من `GET /payroll?limit=100` (أول 100 قسيمة بس). الـ mock بيزرع 4 شهور × 23 موظف = 92 قسيمة عشان يضل تحت الحد.
+- 2026-12-24 — feat/payroll — جدول مراجعة المعالج بيعرض الموظف والقسم والعلاوة وعلامة "سيُتخطى" بدون الراتب الأساسي، لأن قائمة الهيكل التنظيمي ما فيها راتب. الاستقطاعات بيحسبها الباك عند الإصدار. شكل رد `POST /payroll/generate` (`generated` و`skipped`) تخمين، والتخطي بيُكتشف من القسائم المحمّلة.
+- 2026-12-24 — feat/payroll — زر تنزيل PDF للقسيمة انشال: ما في route للقسيمة بالباك (`/reports/payroll?format=pdf` تقرير ثاني من 3.4). بيرجع لما الباك يضيف route.
+- 2026-12-24 — feat/payroll — الأسماء والمناصب والأقسام من `GET /org-chart/list?limit=100` (حد الباك 100)، والموظف اللي برا أول 100 بيظهر `#رقم`. الموظف والمدير بيفتحوا القسيمة من بيانات `GET /payroll/me` والـ HR من `GET /payroll/:id`.
+- 2026-12-24 — feat/payroll — تخمينات الـ mock: ردود القوائم Paginated، و`GET /payroll/me` و`/payroll/employee/:id` بيرجعوا 404 لما ما في قسائم (الـ api بيحوّلها لقائمة فاضية)، رسائل الأخطاء (409 للقسيمة المكررة، 404، 400) بأسلوب الباك، الاستقطاع بالـ mock قسط 400 للموظف 5 بس، والـ mock ما بيكتب إشعارات ولا سجل نشاط.
