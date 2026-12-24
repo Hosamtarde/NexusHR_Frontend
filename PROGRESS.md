@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
-## الوضع الآن (آخر تحديث: 2026-12-22)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks
+## الوضع الآن (آخر تحديث: 2026-12-24)
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks، و3.1 recruitment
 - 🔄 حسام: —
 - 🔄 بهاء: —
-- ⏭️ التالي: بهاء 3.1 recruitment
+- ⏭️ التالي: بهاء 3.2 performance
 
 ## الجدول
 
@@ -34,7 +34,7 @@
 | 2.4 | feat/org-chart | بهاء | ✅ | 2026-12-20 | ⬜ |
 | 2.5 | feat/attendance | بهاء | ✅ | 2026-12-22 | ⬜ |
 | 2.6 | feat/tasks | بهاء | ✅ | 2026-12-22 | ⬜ |
-| 3.1 | feat/recruitment | بهاء | ⬜ | | ⬜ |
+| 3.1 | feat/recruitment | بهاء | ✅ | 2026-12-24 | ⬜ |
 | 3.2 | feat/performance | بهاء | ⬜ | | ⬜ |
 | 3.3 | feat/payroll | بهاء | ⬜ | | ⬜ |
 | 3.4 | feat/reports | بهاء | ⬜ | | ⬜ |
@@ -145,3 +145,10 @@
 2026-12-22 — feat/tasks — فروق عن الـ prototype: ما في "ناقش" (4.2) ولا "تراجع" بتغيير الحالة (الباك ما فيه) ولا المهارات المطلوبة ولا لوحة الترشيح الذكي ولا `/tasks/smart` (4.5 و4.6)؛ وصف المهمة اختياري عند التعديل (بالبروتوتايب مطلوب) لأن الإنشاء بيقبله اختياري؛ العنوان حتى 150 حرف؛ بدون كتلة الإشعار "وصل إشعار للمكلّفين" من الـ mock لأن الباك هو اللي بيرسله.
 2026-12-22 — feat/tasks — الـ mocks (`features/tasks/mocks.ts`): مهام البروتوتايب الـ 14 كـ seed مع إزاحة تواريخها بالنسبة لتاريخ اليوم الحقيقي (فبعضها بيطلع متأخر وبعضها قريب)، والنص عربي أو إنجليزي حسب `getLang()` وقت الطلب (المهام الجديدة بلغة وحدة)، وإنشاء وتعديل وحذف وحالة وإنجاز بالذاكرة وبترجع لأصلها بإعادة تحميل الصفحة. المدير بيشوف المهام اللي أنشأها أو اللي فيها مكلّف من فريقه (أو هو)، والموظف مهامه بس، والـ HR الكل. الميزات الثانية ما بتكتب إشعارات أو سجل نشاط من الـ mock.
 2026-12-22 — feat/tasks — ما انعمل بـ 2.6 (خارج نطاق الميزة، بدّه تعديل ميزات ثانية): أعمدة المهام المفتوحة والحضور والطلبات المعلّقة بصفحة الفريق (`em.team.*` بـ `features/org-chart`)، وتبويب المهام بصفحة الموظف (`EmployeeDetailPage.tsx` بـ `features/employees`).
+- 2026-12-24 — feat/recruitment — المسارات: `/careers` عامة بـ `publicRoutes` بدون حارس (برّا الـ shell وبدون تسجيل دخول)، و`/recruitment` و`/recruitment/interviews` و`/recruitment/:id` و`/recruitment/:id/schedule` للـ HR فقط بقواعد صريحة. عنصر قائمة واحد `recruitment` ("التوظيف"، أيقونة `UserCog`، `group: 'work'` تخمين) بتبويبي الطلبات والمقابلات.
+- 2026-12-24 — feat/recruitment — تخمين من `API_MAP.md` و`api.d.ts` (ما بيحدد الردود): `GET /recruitment` بيرجّع `Paginated<Application>` بحقول الكيان، و`GET /recruitment/:id` و`PUT /recruitment/:id/status` و`PUT /recruitment/:id/interview` بيرجّعوا `Application`، وجسم الحالة `{ status }` وجسم المقابلة `{ interview_at }` نص ISO 8601 مع offset، و`POST /recruitment/apply` (multipart: `applicant_name` `email` `phone_number?` `applied_position` `cv_file`) ما بنعتمد على ردّه، و`GET /recruitment/:id/cv` بيرجّع ملف PDF. نصوص أخطاء الـ mock تخمين: `Application with ID {id} not found` و`ThrottlerException: Too Many Requests` (429) و`Cannot change status from X to Y` و`Use the interview route to schedule an interview` و`Interview time must be in the future` و`Only PDF files are allowed`. لازم يتأكدوا وقت دمج الباك.
+- 2026-12-24 — feat/recruitment — رفع الملف: `http.post` بيحوّل `FormData` لـ JSON بسبب هيدر `application/json` الافتراضي بـ `http.ts`، فـ `features/recruitment/api.ts` بيستعمل `client` من `@/lib/http` مباشرة بهيدر `multipart/form-data` مع `toApiError`، بدون تعديل `http.ts`. لو بدكم `http.postForm` مشترك، برانش `chore/` صغير.
+- 2026-12-24 — feat/recruitment — حد 3 طلبات بالساعة جاي من الباك (429) والـ mock بيحسبه بالذاكرة، والواجهة بدون عدّاد محلي (بتعرض رسالة الحد عند الـ 429). التحقق بالنموذج حسب الباك: الاسم والوظيفة حتى 100 حرف، الجوال حتى 20، السيرة PDF حتى 5 ميغا. عناوين الوظائف المقترحة (7) قائمة ثابتة بـ `i18n.ts` لأن الباك ما فيه route وظائف والمسمى نص حر.
+- 2026-12-24 — feat/recruitment — فروق عن الـ prototype: ما في "ناقش" (المتقدمين بدون حسابات) ولا اسم المقابِل؛ رابط الاجتماع بينشأ من الباك (الـ mock بينشئه مرة وحدة وبيحافظ عليه عند إعادة الجدولة) والجدولة بتاخد تاريخ ووقت بس؛ فتح السيرة وتنزيلها من `GET /recruitment/:id/cv` (blob بالتوكن) بدل التوست؛ صفحة المقابلات مشتقة من نفس قائمة الطلبات (القادمة مجمّعة باليوم وآخر 5 سابقة)؛ رسائل التأكيد والأخطاء من الرد؛ تسميات المراحل `rc.status.*` محلية بدل مفاتيح `rec.*`.
+- 2026-12-24 — feat/recruitment — القوائم: `GET /recruitment?limit=100` مرة وحدة، والبحث (الاسم والبريد) وفلتر المرحلة والوظيفة والترقيم بالواجهة، فاللي بعد أول 100 طلب ما بيظهر. صفحة الجدولة بتمنع بالواجهة موعد بالماضي، والباك (والـ mock) بيرفضه كمان.
+- 2026-12-24 — feat/recruitment — الـ mocks (`features/recruitment/mocks.ts`): طلبات الـ prototype الـ 14 كـ seed بتواريخ مزاحة لتاريخ اليوم الحقيقي (فبعض المقابلات قادمة وبعضها سابقة)، والأسماء والوظائف عربي أو إنجليزي حسب `getLang()` (الطلبات الجديدة بلغة وحدة)، والتقديم الجديد بيصير `pending` وبيظهر بقائمة HR، والانتقالات حسب جدول `API_MAP.md`، وسيرة PDF بسيطة جاهزة لكل طلب. الإشعارات وسجل النشاط ما بينكتبوا من الـ mock. بترجع لأصلها بإعادة تحميل الصفحة.
