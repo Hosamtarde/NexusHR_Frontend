@@ -3,8 +3,8 @@
 ## الوضع الآن (آخر تحديث: 2026-12-22)
 - ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks
 - 🔄 حسام: —
-- 🔄 بهاء: —
-- ⏭️ التالي: بهاء 3.1 recruitment
+- 🔄 بهاء: 3.1 recruitment
+- ⏭️ التالي: بهاء 3.2 performance
 
 ## الجدول
 
@@ -34,7 +34,7 @@
 | 2.4 | feat/org-chart | بهاء | ✅ | 2026-12-20 | ⬜ |
 | 2.5 | feat/attendance | بهاء | ✅ | 2026-12-22 | ⬜ |
 | 2.6 | feat/tasks | بهاء | ✅ | 2026-12-22 | ⬜ |
-| 3.1 | feat/recruitment | بهاء | ⬜ | | ⬜ |
+| 3.1 | feat/recruitment | بهاء | 🔄 | 2026-12-24 | ⬜ |
 | 3.2 | feat/performance | بهاء | ⬜ | | ⬜ |
 | 3.3 | feat/payroll | بهاء | ⬜ | | ⬜ |
 | 3.4 | feat/reports | بهاء | ⬜ | | ⬜ |
