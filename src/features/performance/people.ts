@@ -1,0 +1,16 @@
+import { useMemo } from 'react'
+import { useOrgList } from '@/features/org-chart/hooks'
+
+const params = { page: 1, limit: 100 }
+
+export function usePerformancePeople() {
+  const query = useOrgList(params)
+  const rows = useMemo(() => query.data?.data ?? [], [query.data])
+  const byId = useMemo(() => new Map(rows.map((row) => [row.user_id, row])), [rows])
+
+  const nameOf = (userId: number) => byId.get(userId)?.name ?? ''
+
+  const positionOf = (userId: number) => byId.get(userId)?.position ?? null
+
+  return { rows, isPending: query.isPending, nameOf, positionOf }
+}

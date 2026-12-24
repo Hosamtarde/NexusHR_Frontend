@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
 ## الوضع الآن (آخر تحديث: 2026-12-24)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks، و3.1 recruitment
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks، و3.1 recruitment، و3.2 performance
 - 🔄 حسام: —
 - 🔄 بهاء: —
-- ⏭️ التالي: بهاء 3.2 performance
+- ⏭️ التالي: بهاء 3.3 payroll
 
 ## الجدول
 
@@ -35,7 +35,7 @@
 | 2.5 | feat/attendance | بهاء | ✅ | 2026-12-22 | ⬜ |
 | 2.6 | feat/tasks | بهاء | ✅ | 2026-12-22 | ⬜ |
 | 3.1 | feat/recruitment | بهاء | ✅ | 2026-12-24 | ⬜ |
-| 3.2 | feat/performance | بهاء | ⬜ | | ⬜ |
+| 3.2 | feat/performance | بهاء | ✅ | 2026-12-24 | ⬜ |
 | 3.3 | feat/payroll | بهاء | ⬜ | | ⬜ |
 | 3.4 | feat/reports | بهاء | ⬜ | | ⬜ |
 | 4.1 | feat/dashboard | بهاء | ⬜ | | ⬜ |
@@ -152,3 +152,10 @@
 - 2026-12-24 — feat/recruitment — فروق عن الـ prototype: ما في "ناقش" (المتقدمين بدون حسابات) ولا اسم المقابِل؛ رابط الاجتماع بينشأ من الباك (الـ mock بينشئه مرة وحدة وبيحافظ عليه عند إعادة الجدولة) والجدولة بتاخد تاريخ ووقت بس؛ فتح السيرة وتنزيلها من `GET /recruitment/:id/cv` (blob بالتوكن) بدل التوست؛ صفحة المقابلات مشتقة من نفس قائمة الطلبات (القادمة مجمّعة باليوم وآخر 5 سابقة)؛ رسائل التأكيد والأخطاء من الرد؛ تسميات المراحل `rc.status.*` محلية بدل مفاتيح `rec.*`.
 - 2026-12-24 — feat/recruitment — القوائم: `GET /recruitment?limit=100` مرة وحدة، والبحث (الاسم والبريد) وفلتر المرحلة والوظيفة والترقيم بالواجهة، فاللي بعد أول 100 طلب ما بيظهر. صفحة الجدولة بتمنع بالواجهة موعد بالماضي، والباك (والـ mock) بيرفضه كمان.
 - 2026-12-24 — feat/recruitment — الـ mocks (`features/recruitment/mocks.ts`): طلبات الـ prototype الـ 14 كـ seed بتواريخ مزاحة لتاريخ اليوم الحقيقي (فبعض المقابلات قادمة وبعضها سابقة)، والأسماء والوظائف عربي أو إنجليزي حسب `getLang()` (الطلبات الجديدة بلغة وحدة)، والتقديم الجديد بيصير `pending` وبيظهر بقائمة HR، والانتقالات حسب جدول `API_MAP.md`، وسيرة PDF بسيطة جاهزة لكل طلب. الإشعارات وسجل النشاط ما بينكتبوا من الـ mock. بترجع لأصلها بإعادة تحميل الصفحة.
+- 2026-12-24 — feat/performance — المسارات: `/performance/categories` و`/performance/plans` و`/performance/plans/:id` و`/performance/reviews` للـ HR والمدير، و`/performance/plans/new` و`/performance/plans/:id/edit` للـ HR فقط، و`/performance/reviews/:id/fill` للـ HR والمدير، و`/performance/reviews/me` و`/performance/reviews/:id` للأدوار الثلاثة، بقواعد صريحة. القائمة عنصران: `performance` للـ HR والمدير بتبويبات (التقييمات المعلّقة، تقييماتي، الخطط، الفئات) و`my-performance` ("أدائي") للموظف، و`group: 'work'` وأيقونة `Target` تخمين.
+- 2026-12-24 — feat/performance — ما في route بالباك بيرجّع كل التقييمات، فـ `/performance/reviews` بتعرض المعلّقة بس من `GET /performance/reviews/pending` (HR كلها، والمدير موظفي قسمه)، والمُسلَّمة بتنفتح من `/performance/reviews/me` أو روابط الإشعارات `/performance/reviews/:id`. سقط من البروتوتايب: قائمة كل التقييمات وعمود تقدّم الخطة وجدول التقييمات داخل صفحة الخطة وزر "ناقش" (4.2) وشارة "بانتظار المدير" (لأن `/me` بيرجّع المُسلَّمة بس).
+- 2026-12-24 — feat/performance — تخمين من `API_MAP.md` و`api.d.ts` (ما بيحدد الردود): `Review` بيرجّع معه `plan` مضمّن (`plan_id` `plan_name` `submission_start` `submission_end` `plan_status` `criteria`) و`scores: [{ criteria_id, score, note }]`، و`GET /performance/reviews/pending` و`/me` و`/employee/:userId` بيرجّعوا مصفوفة عادية (مش مرقّمة)، و`GET /performance/categories` و`/plans` بيرجّعوا `Paginated` (الفئات مع `includeInactive=true`)، و`PUT /performance/reviews/:id/submit` بيرجّع `Review`، و`PATCH` للتفعيل والإغلاق وإعادة الفتح بجسم `{}`. الواجهة بتبعت `is_active` بجسم الفئة مع إنو `CreateCategoryDto` ما فيه. لازم يتأكدوا وقت دمج الباك.
+- 2026-12-24 — feat/performance — سلوك الـ mock تخمين: حذف فئة مستخدمة بخطة بيرجّع 409، وتعديل الخطة وحذفها للمسودة بس (`PUT` استبدال كامل للمعايير)، والتفعيل للمسودة بس والإغلاق للفعّالة بس، وإرسال التقييم بيرفض (400) لو الخطة مش فعّالة أو برّا نافذة التقييم أو التقييم انرسل قبل، وإعادة الفتح للـ HR بس وبترجّع التقييم `pending` وبتمسح الدرجات والنسبة والتعليق. التحقق بالنموذج حسب حدود الباك: اسم الخطة حتى 150، نص المعيار حتى 255، الوزن 0.01-100 ومجموع الأوزان 100 بالضبط، الدرجة القصوى 1-10، الملاحظة حتى 255، ونهاية الفترة والنافذة مش قبل بدايتها. وصف الخطة بدون حد أقصى لأنه غير مذكور.
+- 2026-12-24 — feat/performance — فروق عن الـ prototype: النتيجة النهائية `Σ (الدرجة ÷ القصوى × الوزن)` والتقدير (ممتاز من 90، جيد جداً من 75، جيد من 60، وغير هيك يحتاج تحسين) محسوبين بالواجهة من `utils.ts`؛ النافذة الزمنية ما بنتحقق منها بالواجهة (الباك هو الحَكَم) والرفض بيظهر بتوست؛ أسماء الموظفين من `GET /org-chart/list?limit=100` فمن بره أول 100 بيطلع بدون اسم (`PersonCell` ما بيحلّ الاسم من `userId`، لازم `name` جاهز)؛ التفعيل والإغلاق وإعادة الفتح بدون نافذة تأكيد متل البروتوتايب (إعادة الفتح بتمسح الدرجات)؛ الفئات والخطط بتنجاب أول 100 وبتنفلتر وبتنبحث بالواجهة.
+- 2026-12-24 — feat/performance — الـ mocks (`features/performance/mocks.ts`): 6 فئات (وحدة معطّلة) و3 خطط (الربع الثالث مغلقة، والربع الرابع فعّالة، ومسودة لقسم المبيعات) بتواريخ مزاحة لتاريخ اليوم الحقيقي فنافذة التقييم الفعّالة مفتوحة، وتقييمات مُسلَّمة للخطة المغلقة ولبعض موظفي الخطة الفعّالة والباقي معلّق (المقيِّم المدير المباشر أو الـ HR). تفعيل الخطة بيولّد تقييمات معلّقة لموظفي نطاقها (عدا الـ HR لما ما في قسم). الإشعارات وسجل النشاط ما بينكتبوا من الـ mock. بترجع لأصلها بإعادة تحميل الصفحة.
+- 2026-12-24 — feat/performance — ما انعمل بـ 3.2 (خارج نطاق الميزة، بدّه تعديل ميزات ثانية): تبويب الأداء بصفحة الموظف (`EmployeeDetailPage.tsx` بـ `features/employees`)، و`employeeReviews` (`GET /performance/reviews/employee/:userId`) جاهز بـ `api.ts` بس بدون hook.
