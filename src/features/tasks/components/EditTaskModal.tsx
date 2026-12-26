@@ -24,12 +24,13 @@ export function EditTaskModal({ task, onClose }: EditTaskModalProps) {
 
   const errors = {
     title: !title.trim() || title.trim().length > taskTitleMax ? t('ts.edit.errTitle') : undefined,
+    description: !description.trim() ? t('ts.form.errDescription') : undefined,
     deadline: !deadline ? t('ts.form.errDeadline') : undefined,
   }
 
   const save = () => {
     setTouched(true)
-    if (errors.title || errors.deadline) return
+    if (errors.title || errors.description || errors.deadline) return
     update.mutate(
       {
         id: task.task_id,
@@ -66,7 +67,7 @@ export function EditTaskModal({ task, onClose }: EditTaskModalProps) {
         <Field label={t('ts.form.name')} error={touched ? errors.title : undefined}>
           <Input value={title} onChange={(event) => setTitle(event.target.value)} />
         </Field>
-        <Field label={t('ts.form.description')} optional>
+        <Field label={t('ts.form.description')} error={touched ? errors.description : undefined}>
           <Textarea rows={3} value={description} onChange={(event) => setDescription(event.target.value)} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">

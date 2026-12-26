@@ -1,6 +1,7 @@
 import { getLang } from '@/i18n/runtime'
 import { mockPeople } from '@/mocks/people'
-import type { LeaveBalance, LeaveType, PaymentType } from './types'
+import { getUser } from '@/mocks/users'
+import type { EmployeeLeaveBalance, LeaveBalance, LeaveType, PaymentType } from './types'
 
 interface Bi {
   ar: string
@@ -14,6 +15,8 @@ export interface StoredLeaveType {
   days: number
   tiers: boolean
 }
+
+export type StoredBalance = Omit<LeaveBalance, 'type_name' | 'payment_type' | 'available_days'>
 
 const bi = (ar: string, en: string): Bi => ({ ar, en })
 
@@ -32,9 +35,32 @@ export const toLeaveType = (item: StoredLeaveType): LeaveType => ({
   payment_type: item.payment,
   default_days: item.days,
   uses_service_tiers: item.tiers,
+  created_at: '2026-01-01T08:00:00.000Z',
 })
 
-export const remaining = (balance: LeaveBalance) => balance.total_days + balance.carried_over - balance.used_days
+export const remaining = (balance: StoredBalance) => balance.total_days + balance.carried_over - balance.used_days
+
+export function toBalance(item: StoredBalance): LeaveBalance {
+  const type = leaveTypes.find((entry) => entry.id === item.leave_type_id)
+  return {
+    balance_id: item.balance_id,
+    user_id: item.user_id,
+    leave_type_id: item.leave_type_id,
+    type_name: type ? type.name[getLang()] : '',
+    payment_type: type?.payment ?? 'paid',
+    year: item.year,
+    total_days: item.total_days,
+    carried_over: item.carried_over,
+    used_days: item.used_days,
+    available_days: remaining(item),
+    is_manual: item.is_manual,
+  }
+}
+
+export const toEmployeeBalance = (item: StoredBalance): EmployeeLeaveBalance => ({
+  ...toBalance(item),
+  user: getUser(item.user_id),
+})
 
 export function tierBonus(hireDate: string, year: number) {
   const years = year - Number(hireDate.slice(0, 4))
@@ -50,8 +76,8 @@ function seeded(seed: number) {
   }
 }
 
-function buildBalances(): LeaveBalance[] {
-  const list: LeaveBalance[] = []
+function buildBalances(): StoredBalance[] {
+  const list: StoredBalance[] = []
   let id = 1
   for (const person of mockPeople) {
     if (!person.status) continue

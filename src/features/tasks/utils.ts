@@ -51,6 +51,7 @@ export const isClosed = (task: Pick<Task, 'task_status'>) => task.task_status ==
 export const isOverdue = (task: Pick<Task, 'deadline' | 'task_status'>, today: string) => task.deadline < today && !isClosed(task)
 
 export function progressOf(task: Pick<Task, 'assignments'>) {
+  if (!task.assignments) return null
   if (task.assignments.length === 0) return 0
   const total = task.assignments.reduce((sum, item) => sum + item.completion_percentage, 0)
   return Math.round(total / task.assignments.length)
@@ -80,5 +81,6 @@ export function canManageTask(task: Pick<Task, 'assigned_by' | 'assignments'>, v
   if (viewer.role === 'hr_admin') return true
   if (viewer.role !== 'manager') return false
   if (task.assigned_by === viewer.userId) return true
+  if (!task.assignments) return true
   return task.assignments.some((item) => team.has(item.user_id))
 }

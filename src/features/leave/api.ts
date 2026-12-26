@@ -1,5 +1,7 @@
 import { http } from '@/lib/http'
 import type {
+  CalculateResult,
+  EmployeeLeaveBalance,
   LeaveBalance,
   LeaveBalancesList,
   LeaveBalancesQuery,
@@ -16,6 +18,6 @@ export const leaveApi = {
   removeType: (id: number) => http.delete<unknown>(`/leave-types/${id}`),
   balances: (params: LeaveBalancesQuery) => http.get<LeaveBalancesList>('/leave-balances', params),
   myBalances: (year?: number) => http.get<LeaveBalance[]>('/leave-balances/me', year === undefined ? undefined : { year }),
-  updateBalance: (id: number, body: UpdateBalanceBody) => http.put<LeaveBalance>(`/leave-balances/${id}`, body),
-  calculate: (year: number) => http.post<{ updated: number }>(`/leave-balances/calculate?year=${year}`, {}),
+  updateBalance: (id: number, body: UpdateBalanceBody) => http.put<EmployeeLeaveBalance>(`/leave-balances/${id}`, body),
+  calculate: (year: number) => http.post<CalculateResult>(`/leave-balances/calculate?year=${year}`, {}),
 }

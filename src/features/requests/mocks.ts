@@ -2,18 +2,20 @@ import { http } from 'msw'
 import { balances, leaveTypes, remaining } from '@/features/leave/store'
 import { getLang } from '@/i18n/runtime'
 import type { MockAccount } from '@/mocks/accounts'
-import { findPerson, mockPeople } from '@/mocks/people'
+import { mockPeople } from '@/mocks/people'
 import { authenticate } from '@/mocks/session'
+import { findUser, getUser } from '@/mocks/users'
 import { api, fail, latency, ok, paginate } from '@/mocks/utils'
 import type {
   CreateRequestBody,
   HrRequest,
   LoanInstallment,
   LoanSchedule,
-  RequestPerson,
+  RequestRecord,
   RequestStatus,
   RequestType,
   ReviewRequestBody,
+  SavedRequest,
 } from './types'
 
 interface Bi {
@@ -162,17 +164,7 @@ function inScope(account: MockAccount, item: StoredRequest) {
   return account.role === 'manager' && subtree(account.user_id).has(item.user_id)
 }
 
-function toPerson(userId: number): RequestPerson {
-  const person = findPerson(userId)
-  return {
-    user_id: userId,
-    first_name: person?.first_name ?? '',
-    last_name: person?.last_name ?? '',
-    profile_image: person?.profile_image ?? null,
-  }
-}
-
-function toResponse(item: StoredRequest): HrRequest {
+function toSaved(item: StoredRequest): RequestRecord<SavedRequest> {
   const lang = getLang()
   return {
     request_id: item.request_id,
@@ -182,15 +174,21 @@ function toResponse(item: StoredRequest): HrRequest {
     leave_type_id: item.leave_type_id,
     start_date: item.start_date,
     end_date: item.end_date,
-    loan_amount: item.loan_amount,
+    loan_amount: item.loan_amount === null ? null : item.loan_amount.toFixed(2),
     repayment_period: item.repayment_period,
     reason: item.reason[lang],
     attachment: item.attachment,
     request_status: item.request_status,
     reviewed_by: item.reviewed_by,
     created_at: item.created_at,
-    user: toPerson(item.user_id),
-    reviewer: item.reviewed_by === null ? null : toPerson(item.reviewed_by),
+  }
+}
+
+function toResponse(item: StoredRequest): RequestRecord<HrRequest> {
+  return {
+    ...toSaved(item),
+    user: getUser(item.user_id),
+    reviewer: item.reviewed_by === null ? null : findUser(item.reviewed_by),
   }
 }
 
@@ -251,9 +249,9 @@ function validateCreate(body: Partial<CreateRequestBody>) {
   return messages
 }
 
-const notFound = (id: number) => fail(404, `Request with ID ${id} not found`, `/requests/${id}`)
+const notFound = (id: number) => fail(404, `Request #${id} not found`, `/requests/${id}`)
 
-const forbidden = (path: string) => fail(403, 'Forbidden resource', path)
+const forbidden = (path: string) => fail(403, 'You do not have access to this request', path)
 
 export const handlers = [
   http.get(api('/requests'), async ({ request }) => {
@@ -291,9 +289,9 @@ export const handlers = [
       if (!leaveType) return fail(400, 'leave_type_id must reference an existing leave type', '/requests')
       if (leaveType.payment !== 'unpaid') {
         const balance = balances.find((item) => item.user_id === account.user_id && item.leave_type_id === leaveType.id)
-        if (!balance) return fail(400, 'No balance calculated for this leave type', '/requests')
+        if (!balance) return fail(400, `No leave balance has been calculated for "${leaveType.name.en}" in ${(body.start_date ?? '').slice(0, 4)}. Please contact HR.`, '/requests')
         const needed = daysBetween(body.start_date ?? '', body.end_date ?? '')
-        if (needed > remaining(balance)) return fail(400, 'Insufficient leave balance', '/requests')
+        if (needed > remaining(balance)) return fail(400, `Insufficient balance. Requested ${needed} days, available ${remaining(balance)}.`, '/requests')
       }
     }
     const reason = (body.reason ?? '').trim()
@@ -314,7 +312,7 @@ export const handlers = [
       created_at: new Date().toISOString(),
     }
     store.push(created)
-    return ok(toResponse(created), 201)
+    return ok({ ...toSaved(created), loan_amount: created.loan_amount }, 201)
   }),
 
   http.put(api('/requests/:id/review'), async ({ request, params }) => {
@@ -331,9 +329,9 @@ export const handlers = [
     }
     if (account.role === 'manager') {
       if (item.user_id === account.user_id) return fail(403, 'You cannot review your own request', path)
-      if (!subtree(account.user_id).has(item.user_id)) return forbidden(path)
+      if (!subtree(account.user_id).has(item.user_id)) return fail(403, 'This employee does not report to you', path)
     }
-    if (item.request_status !== 'pending') return fail(400, 'Only pending requests can be reviewed', path)
+    if (item.request_status !== 'pending') return fail(400, 'This request has already been processed', path)
     item.request_status = body.status
     item.reviewed_by = account.user_id
     if (body.status === 'approved') {
@@ -346,7 +344,7 @@ export const handlers = [
       }
       if (item.request_type === 'loan') createSchedule(item, addDays(isoDate(new Date()), 30), '0000-00-00')
     }
-    return ok(toResponse(item))
+    return ok(toSaved(item))
   }),
 
   http.delete(api('/requests/:id'), async ({ request, params }) => {
@@ -359,9 +357,11 @@ export const handlers = [
     const item = store[index]
     if (!item) return notFound(id)
     if (!inScope(account, item)) return forbidden(path)
-    if (item.request_status !== 'pending') return fail(400, 'Only pending requests can be deleted', path)
+    if (item.request_status !== 'pending') {
+      return fail(400, `Only pending requests can be deleted. This request has already been ${item.request_status}.`, path)
+    }
     store.splice(index, 1)
-    return ok({ message: 'Request deleted successfully' })
+    return ok({ message: `Request #${id} has been deleted` })
   }),
 
   http.get(api('/loan-repayments/loan/:id'), async ({ request, params }) => {
@@ -371,7 +371,7 @@ export const handlers = [
     const id = Number(params.id)
     const item = store.find((entry) => entry.request_id === id && entry.request_type === 'loan')
     const installments = schedules.get(id)
-    if (!item || !installments) return fail(404, `No repayment schedule found for request ${id}`, `/loan-repayments/loan/${id}`)
+    if (!item || !installments) return fail(404, `No repayment schedule found for loan #${id}`, `/loan-repayments/loan/${id}`)
     return ok(toSchedule(item, installments))
   }),
 ]

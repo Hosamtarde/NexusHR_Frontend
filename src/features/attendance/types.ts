@@ -1,4 +1,5 @@
 import type { AttendanceStatus } from '@/components/shared'
+import type { User } from '@/types/users'
 
 export type { AttendanceStatus }
 
@@ -16,6 +17,10 @@ export interface AttendanceRecord {
   working_hours: number | null
   attendance_status: AttendanceStatus
   attendance_date: string
+}
+
+export interface AttendanceEntry extends AttendanceRecord {
+  user: User
 }
 
 export interface AttendanceSummary {

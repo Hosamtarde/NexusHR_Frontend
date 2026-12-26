@@ -38,7 +38,7 @@ function GroupTab({ isHr }: { isHr: boolean }) {
       new Map<number, AttendancePerson>(
         (org.data?.data ?? []).map((row) => [
           row.user_id,
-          { name: row.name, position: row.position, department: row.department_name },
+          { position: row.position, department: row.department_name },
         ]),
       ),
     [org.data],
@@ -116,7 +116,7 @@ export default function AttendancePage() {
     <div>
       <PageHeader title={staff ? t('at.title') : t('at.titleMine')} />
       <CheckCard />
-      {staff && (
+      {staff ? (
         <>
           <Tabs
             label={t('at.title')}
@@ -130,6 +130,8 @@ export default function AttendancePage() {
           />
           {tab === 'mine' ? <MineTab userId={user?.user_id ?? null} /> : <GroupTab isHr={role === 'hr_admin'} />}
         </>
+      ) : (
+        <MineTab userId={user?.user_id ?? null} />
       )}
     </div>
   )

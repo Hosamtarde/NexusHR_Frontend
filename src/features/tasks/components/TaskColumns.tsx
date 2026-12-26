@@ -11,11 +11,29 @@ import { isOverdue, progressOf } from '../utils'
 interface TaskColumnsOptions {
   refOf: (userId: number) => PersonRef
   today: string
+  showPeople: boolean
 }
 
-export function useTaskColumns({ refOf, today }: TaskColumnsOptions): Column<Task>[] {
+export function useTaskColumns({ refOf, today, showPeople }: TaskColumnsOptions): Column<Task>[] {
   const { t } = useI18n(dictionary)
   const labels = useTaskLabels()
+
+  const assignees: Column<Task> = {
+    key: 'assignees',
+    header: t('ts.col.assignees'),
+    cell: (row) => <PersonStack people={(row.assignments ?? []).map((item) => refOf(item.user_id))} showName />,
+  }
+
+  const progress: Column<Task> = {
+    key: 'progress',
+    header: t('ts.col.progress'),
+    cell: (row) =>
+      row.task_status === 'cancelled' ? (
+        <span className="tabular text-sm text-ink-500">{t('ts.cancelledAt', { n: progressOf(row) ?? 0 })}</span>
+      ) : (
+        <Progress value={progressOf(row) ?? 0} showValue label={row.task_title} className="w-28" />
+      ),
+  }
 
   return [
     {
@@ -29,11 +47,7 @@ export function useTaskColumns({ refOf, today }: TaskColumnsOptions): Column<Tas
         </span>
       ),
     },
-    {
-      key: 'assignees',
-      header: t('ts.col.assignees'),
-      cell: (row) => <PersonStack people={row.assignments.map((item) => refOf(item.user_id))} showName />,
-    },
+    ...(showPeople ? [assignees] : []),
     {
       key: 'deadline',
       header: t('ts.col.deadline'),
@@ -58,15 +72,6 @@ export function useTaskColumns({ refOf, today }: TaskColumnsOptions): Column<Tas
       mobile: 'aside',
       cell: (row) => <StatusBadge value={labels.statusLabel(row.task_status)} />,
     },
-    {
-      key: 'progress',
-      header: t('ts.col.progress'),
-      cell: (row) =>
-        row.task_status === 'cancelled' ? (
-          <span className="tabular text-sm text-ink-500">{t('ts.cancelledAt', { n: progressOf(row) })}</span>
-        ) : (
-          <Progress value={progressOf(row)} showValue label={row.task_title} className="w-28" />
-        ),
-    },
+    ...(showPeople ? [progress] : []),
   ]
 }

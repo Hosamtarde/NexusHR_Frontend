@@ -3,6 +3,7 @@ import { getLang } from '@/i18n/runtime'
 import type { MockAccount } from '@/mocks/accounts'
 import { findPerson, mockPeople } from '@/mocks/people'
 import { authenticate } from '@/mocks/session'
+import { getUser } from '@/mocks/users'
 import { api, fail, latency, ok, paginate } from '@/mocks/utils'
 import {
   taskPriorities,
@@ -141,7 +142,7 @@ function canSee(account: MockAccount, task: StoredTask) {
   return task.assignments.some((item) => item.user_id === account.user_id)
 }
 
-function toResponse(task: StoredTask): Task {
+function toSaved(task: StoredTask): Task {
   const lang = getLang()
   return {
     task_id: task.task_id,
@@ -152,14 +153,10 @@ function toResponse(task: StoredTask): Task {
     task_priority: task.priority,
     task_status: task.status,
     created_at: task.created_at,
-    assignments: task.assignments.map((item) => ({
-      user_id: item.user_id,
-      task_id: task.task_id,
-      assigned_at: item.assigned_at,
-      completion_percentage: item.completion_percentage,
-    })),
   }
 }
+
+const toResponse = (task: StoredTask): Task => ({ ...toSaved(task), assigner: getUser(task.assigned_by) })
 
 async function readJson<T>(request: Request): Promise<Partial<T>> {
   try {
@@ -170,14 +167,20 @@ async function readJson<T>(request: Request): Promise<Partial<T>> {
   }
 }
 
-const notFound = (id: number) => fail(404, `Task with ID ${id} not found`, `/tasks/${id}`)
+const notFound = (id: number) => fail(404, `Task #${id} not found`, `/tasks/${id}`)
 
-const forbidden = (path: string) => fail(403, 'Forbidden resource', path)
+const noAccess = (path: string) => fail(403, 'You do not have access to this task', path)
+
+const outOfScope = (path: string) => fail(403, 'This task belongs to employees outside your scope', path)
 
 function titleMessages(value: unknown) {
   if (typeof value !== 'string' || value.trim().length === 0) return ['task_title should not be empty']
   if (value.trim().length > taskTitleMax) return [`task_title must be shorter than or equal to ${taskTitleMax} characters`]
   return []
+}
+
+function descriptionMessages(value: unknown) {
+  return typeof value === 'string' && value.trim().length > 0 ? [] : ['description should not be empty']
 }
 
 function deadlineMessages(value: unknown) {
@@ -191,7 +194,12 @@ function priorityMessages(value: unknown) {
 }
 
 function validateCreate(body: Partial<CreateTaskBody>) {
-  const messages = [...titleMessages(body.task_title), ...deadlineMessages(body.deadline), ...priorityMessages(body.task_priority)]
+  const messages = [
+    ...titleMessages(body.task_title),
+    ...descriptionMessages(body.description),
+    ...deadlineMessages(body.deadline),
+    ...priorityMessages(body.task_priority),
+  ]
   const ids = body.assigned_user_ids
   if (!Array.isArray(ids) || ids.length < 1) {
     messages.push('assigned_user_ids must contain at least 1 elements')
@@ -206,7 +214,7 @@ function validateUpdate(body: Partial<UpdateTaskBody>) {
   if (body.task_title !== undefined) messages.push(...titleMessages(body.task_title))
   if (body.deadline !== undefined) messages.push(...deadlineMessages(body.deadline))
   if (body.task_priority !== undefined) messages.push(...priorityMessages(body.task_priority))
-  if (body.description !== undefined && typeof body.description !== 'string') messages.push('description must be a string')
+  if (body.description !== undefined) messages.push(...descriptionMessages(body.description))
   return messages
 }
 
@@ -217,8 +225,8 @@ export const handlers = [
     if (account instanceof Response) return account
     const items = store
       .filter((task) => canSee(account, task))
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .map(toResponse)
+      .sort((a, b) => b.task_id - a.task_id)
+      .map(account.role === 'employee' ? toSaved : toResponse)
     return ok(paginate(items, request))
   }),
 
@@ -229,7 +237,7 @@ export const handlers = [
     const id = Number(params.id)
     const task = store.find((item) => item.task_id === id)
     if (!task) return notFound(id)
-    if (!canSee(account, task)) return forbidden(pathOf(request))
+    if (!canSee(account, task)) return noAccess(pathOf(request))
     return ok(toResponse(task))
   }),
 
@@ -259,7 +267,7 @@ export const handlers = [
       })),
     }
     store.push(created)
-    return ok(toResponse(created), 201)
+    return ok(toSaved(created), 201)
   }),
 
   http.put(api('/tasks/:id'), async ({ request, params }) => {
@@ -269,7 +277,7 @@ export const handlers = [
     const id = Number(params.id)
     const task = store.find((item) => item.task_id === id)
     if (!task) return notFound(id)
-    if (!canManage(account, task)) return forbidden(pathOf(request))
+    if (!canManage(account, task)) return outOfScope(pathOf(request))
     const body = await readJson<UpdateTaskBody>(request)
     const messages = validateUpdate(body)
     if (messages.length > 0) return fail(400, messages, pathOf(request))
@@ -293,7 +301,7 @@ export const handlers = [
     const id = Number(params.id)
     const task = store.find((item) => item.task_id === id)
     if (!task) return notFound(id)
-    if (!canManage(account, task)) return forbidden(pathOf(request))
+    if (!canManage(account, task)) return outOfScope(pathOf(request))
     const body = await readJson<UpdateStatusBody>(request)
     const status = taskStatuses.find((item) => item === body.status)
     if (!status) {
@@ -318,7 +326,7 @@ export const handlers = [
       return fail(400, 'completion_percentage must be an integer between 0 and 100', pathOf(request))
     }
     mine.completion_percentage = value
-    return ok(toResponse(task))
+    return ok({ user_id: mine.user_id, task_id: id, assigned_at: mine.assigned_at, completion_percentage: value })
   }),
 
   http.delete(api('/tasks/:id'), async ({ request, params }) => {
@@ -329,8 +337,8 @@ export const handlers = [
     const index = store.findIndex((item) => item.task_id === id)
     const task = store[index]
     if (!task) return notFound(id)
-    if (!canManage(account, task)) return forbidden(pathOf(request))
+    if (!canManage(account, task)) return outOfScope(pathOf(request))
     store.splice(index, 1)
-    return ok({ message: 'Task deleted successfully' })
+    return ok(undefined)
   }),
 ]

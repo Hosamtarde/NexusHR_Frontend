@@ -1,4 +1,5 @@
 import type { PageParams, Paginated } from '@/types/common'
+import type { User } from '@/types/users'
 
 export type RequestType = 'leave' | 'loan' | 'permission' | 'custom'
 
@@ -8,14 +9,7 @@ export type RepaymentStatus = 'pending' | 'paid'
 
 export type ReviewDecision = 'approved' | 'rejected'
 
-export interface RequestPerson {
-  user_id: number
-  first_name: string
-  last_name: string
-  profile_image: string | null
-}
-
-export interface HrRequest {
+export interface SavedRequest {
   request_id: number
   user_id: number
   request_type: RequestType
@@ -30,9 +24,14 @@ export interface HrRequest {
   request_status: RequestStatus
   reviewed_by: number | null
   created_at: string
-  user: RequestPerson
-  reviewer: RequestPerson | null
 }
+
+export interface HrRequest extends SavedRequest {
+  user: User
+  reviewer: User | null
+}
+
+export type RequestRecord<T extends SavedRequest> = Omit<T, 'loan_amount'> & { loan_amount: string | number | null }
 
 export type RequestsList = Paginated<HrRequest>
 

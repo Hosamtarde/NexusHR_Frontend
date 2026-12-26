@@ -2,6 +2,7 @@ import { http } from '@/lib/http'
 import type {
   CreateTaskBody,
   Task,
+  TaskAssignment,
   TasksList,
   TasksQuery,
   UpdateCompletionBody,
@@ -15,6 +16,6 @@ export const tasksApi = {
   create: (body: CreateTaskBody) => http.post<Task>('/tasks', body),
   update: (id: number, body: UpdateTaskBody) => http.put<Task>(`/tasks/${id}`, body),
   setStatus: (id: number, body: UpdateStatusBody) => http.put<Task>(`/tasks/${id}/status`, body),
-  setCompletion: (id: number, body: UpdateCompletionBody) => http.put<Task>(`/tasks/${id}/completion`, body),
+  setCompletion: (id: number, body: UpdateCompletionBody) => http.put<TaskAssignment>(`/tasks/${id}/completion`, body),
   remove: (id: number) => http.delete<unknown>(`/tasks/${id}`),
 }

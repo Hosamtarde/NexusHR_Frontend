@@ -2,22 +2,21 @@ import { CalendarCheck2 } from 'lucide-react'
 import { ListPanel, PersonCell, useList, type FilterDef, type QueryLike } from '@/components/shared'
 import { EmptyState, StatusBadge, type Column } from '@/components/ui'
 import { useI18n } from '@/i18n'
-import { formatDate, formatNumber, formatTime } from '@/lib/format'
+import { formatDate, formatNumber, formatTime, fullName } from '@/lib/format'
 import { dictionary } from '../i18n'
-import { attendanceStatuses, type AttendanceRecord } from '../types'
+import { attendanceStatuses, type AttendanceEntry } from '../types'
 import { statusKeys, statusTones, type AttendancePerson } from '../utils'
 
 interface RecordsTableProps {
-  query: QueryLike<AttendanceRecord[]>
+  query: QueryLike<AttendanceEntry[]>
   people?: ReadonlyMap<number, AttendancePerson>
 }
 
 export function RecordsTable({ query, people }: RecordsTableProps) {
   const { t } = useI18n(dictionary)
   const showPerson = people !== undefined
-  const nameOf = (userId: number) => people?.get(userId)?.name ?? ''
 
-  const filters: FilterDef<AttendanceRecord>[] = [
+  const filters: FilterDef<AttendanceEntry>[] = [
     {
       key: 'status',
       label: t('at.col.status'),
@@ -27,29 +26,29 @@ export function RecordsTable({ query, people }: RecordsTableProps) {
     },
   ]
 
-  const list = useList<AttendanceRecord>({
+  const list = useList<AttendanceEntry>({
     query,
     filters,
-    search: showPerson ? (row) => nameOf(row.user_id) : undefined,
+    search: showPerson ? (row) => fullName(row.user) : undefined,
     sorters: {
       date: (a, b) => a.attendance_date.localeCompare(b.attendance_date),
       hours: (a, b) => (a.working_hours ?? 0) - (b.working_hours ?? 0),
-      name: (a, b) => nameOf(a.user_id).localeCompare(nameOf(b.user_id)),
+      name: (a, b) => fullName(a.user).localeCompare(fullName(b.user)),
     },
     initialSort: { key: showPerson ? 'name' : 'date', dir: showPerson ? 'asc' : 'desc' },
   })
 
-  const personColumn: Column<AttendanceRecord> = {
+  const personColumn: Column<AttendanceEntry> = {
     key: 'name',
     header: t('at.col.employee'),
     mobile: 'primary',
     sortable: true,
     cell: (row) => (
-      <PersonCell userId={row.user_id} name={nameOf(row.user_id)} subtitle={people?.get(row.user_id)?.position} />
+      <PersonCell userId={row.user_id} name={fullName(row.user)} subtitle={people?.get(row.user_id)?.position} />
     ),
   }
 
-  const columns: Column<AttendanceRecord>[] = [
+  const columns: Column<AttendanceEntry>[] = [
     ...(showPerson ? [personColumn] : []),
     {
       key: 'date',
@@ -91,7 +90,7 @@ export function RecordsTable({ query, people }: RecordsTableProps) {
       columns={columns}
       rowKey={(row) => row.attendance_id}
       rowHref={showPerson ? (row) => `/attendance/employee/${row.user_id}` : undefined}
-      rowLabel={(row) => nameOf(row.user_id)}
+      rowLabel={(row) => fullName(row.user)}
       hideSearch={!showPerson}
       searchPlaceholder={t('at.search')}
       caption={t('at.title')}

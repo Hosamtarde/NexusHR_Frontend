@@ -34,6 +34,7 @@ export default function NewTaskPage() {
 
   const errors: TaskFormErrors = {}
   if (!form.title.trim() || form.title.trim().length > taskTitleMax) errors.title = t('ts.form.errTitle')
+  if (!form.description.trim()) errors.description = t('ts.form.errDescription')
   if (!form.deadline) errors.deadline = t('ts.form.errDeadline')
   if (form.assignees.length === 0) errors.assignees = t('ts.form.errAssignees')
   const shown = (key: keyof TaskForm) => (touched ? errors[key] : undefined)
@@ -44,11 +45,11 @@ export default function NewTaskPage() {
     if (Object.keys(errors).length > 0) return
     const body: CreateTaskBody = {
       task_title: form.title.trim(),
+      description: form.description.trim(),
       deadline: form.deadline,
       task_priority: form.priority,
       assigned_user_ids: form.assignees,
     }
-    if (form.description.trim()) body.description = form.description.trim()
     create.mutate(body, {
       onSuccess: (created) => {
         toast.success(t('ts.form.done'), t('ts.form.doneDesc'))
@@ -67,7 +68,7 @@ export default function NewTaskPage() {
             <Field label={t('ts.form.name')} error={shown('title')} className="sm:col-span-2">
               <Input value={form.title} onChange={(event) => set({ title: event.target.value })} />
             </Field>
-            <Field label={t('ts.form.description')} optional className="sm:col-span-2">
+            <Field label={t('ts.form.description')} error={shown('description')} className="sm:col-span-2">
               <Textarea rows={4} value={form.description} onChange={(event) => set({ description: event.target.value })} />
             </Field>
             <Field label={t('ts.form.deadline')} error={shown('deadline')}>

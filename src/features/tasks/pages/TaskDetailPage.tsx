@@ -21,7 +21,7 @@ import {
 } from '@/components/ui'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/cn'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime, fullName } from '@/lib/format'
 import { EditTaskModal } from '../components/EditTaskModal'
 import { useRemoveTask, useSetTaskCompletion, useSetTaskStatus, useTask } from '../hooks'
 import { dictionary } from '../i18n'
@@ -97,12 +97,16 @@ export default function TaskDetailPage() {
   }
 
   const canManage = canManageTask(task, { role, userId: me }, team)
-  const mine = task.assignments.find((item) => item.user_id === me)
+  const mine = task.assignments?.find((item) => item.user_id === me)
+  const reports = mine !== undefined || (!task.assignments && role === 'employee')
+  const saved = setCompletion.data?.task_id === task.task_id ? setCompletion.data.completion_percentage : undefined
+  const current = saved ?? mine?.completion_percentage ?? null
   const overall = progressOf(task)
+  const creator = people.nameOf(task.assigned_by) || fullName(task.assigner)
   const closed = isClosed(task)
   const late = isOverdue(task, today)
   const left = daysLeft(task.deadline, today)
-  const shown = value ?? mine?.completion_percentage ?? 0
+  const shown = value ?? current
   const backTo = role === 'hr_admin' ? '/tasks' : canManage ? '/tasks/team' : '/tasks/mine'
   const afterDelete = role === 'hr_admin' ? '/tasks' : '/tasks/team'
 
@@ -128,6 +132,7 @@ export default function TaskDetailPage() {
   }
 
   const saveProgress = () => {
+    if (shown === null) return
     setCompletion.mutate(
       { id: task.task_id, body: { completion_percentage: shown } },
       {
@@ -168,7 +173,7 @@ export default function TaskDetailPage() {
       title: t('ts.step.created'),
       time: formatDateTime(task.created_at),
       userId: task.assigned_by,
-      name: people.nameOf(task.assigned_by),
+      name: creator,
       state: 'done',
     },
     cancelled
@@ -235,18 +240,22 @@ export default function TaskDetailPage() {
         <Fact label={t('ts.col.deadline')}>
           <p className={cn('tabular text-xl font-semibold', late ? 'text-danger' : 'text-ink-900')}>{formatDate(task.deadline)}</p>
         </Fact>
-        <Fact label={t('ts.detail.overall')}>
-          <p className="tabular text-xl font-semibold text-ink-900">{overall}%</p>
-          <Progress className="mt-2" value={overall} label={t('ts.detail.overall')} tone={overall === 100 ? 'success' : 'brand'} />
-        </Fact>
-        <Fact label={t('ts.card.assignees')}>
-          <div className="flex items-center gap-3">
-            <PersonStack people={task.assignments.map((item) => people.refOf(item.user_id))} />
-            <span className="tabular text-base text-ink-700">{task.assignments.length}</span>
-          </div>
-        </Fact>
+        {overall !== null && (
+          <Fact label={t('ts.detail.overall')}>
+            <p className="tabular text-xl font-semibold text-ink-900">{overall}%</p>
+            <Progress className="mt-2" value={overall} label={t('ts.detail.overall')} tone={overall === 100 ? 'success' : 'brand'} />
+          </Fact>
+        )}
+        {task.assignments && (
+          <Fact label={t('ts.card.assignees')}>
+            <div className="flex items-center gap-3">
+              <PersonStack people={task.assignments.map((item) => people.refOf(item.user_id))} />
+              <span className="tabular text-base text-ink-700">{task.assignments.length}</span>
+            </div>
+          </Fact>
+        )}
         <Fact label={t('ts.detail.createdBy')}>
-          <PersonCell userId={task.assigned_by} name={people.nameOf(task.assigned_by)} subtitle={people.positionOf(task.assigned_by)} size="md" />
+          <PersonCell userId={task.assigned_by} name={creator} subtitle={people.positionOf(task.assigned_by)} size="md" />
         </Fact>
       </div>
       <DetailGrid
@@ -261,46 +270,48 @@ export default function TaskDetailPage() {
                 ]}
               />
             </Panel>
-            <Panel title={t('ts.detail.assigneesProgress')} flush>
-              <ul className="divide-y divide-ink-100">
-                {task.assignments.map((item) => (
-                  <li
-                    key={item.user_id}
-                    className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4', item.user_id === me && 'bg-brand-50/60')}
-                  >
-                    <div className="flex min-w-0 flex-1 items-center gap-2">
-                      <PersonCell userId={item.user_id} name={people.nameOf(item.user_id)} subtitle={people.positionOf(item.user_id)} size="md" />
-                      {item.user_id === me && <Badge tone="brand">{t('ts.you')}</Badge>}
-                    </div>
-                    <Progress
-                      value={item.completion_percentage}
-                      showValue
-                      label={people.nameOf(item.user_id)}
-                      className="w-full sm:w-44"
-                      tone={item.completion_percentage === 100 ? 'success' : 'brand'}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </Panel>
+            {task.assignments && (
+              <Panel title={t('ts.detail.assigneesProgress')} flush>
+                <ul className="divide-y divide-ink-100">
+                  {task.assignments.map((item) => (
+                    <li
+                      key={item.user_id}
+                      className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4', item.user_id === me && 'bg-brand-50/60')}
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-2">
+                        <PersonCell userId={item.user_id} name={people.nameOf(item.user_id)} subtitle={people.positionOf(item.user_id)} size="md" />
+                        {item.user_id === me && <Badge tone="brand">{t('ts.you')}</Badge>}
+                      </div>
+                      <Progress
+                        value={item.completion_percentage}
+                        showValue
+                        label={people.nameOf(item.user_id)}
+                        className="w-full sm:w-44"
+                        tone={item.completion_percentage === 100 ? 'success' : 'brand'}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+            )}
           </>
         }
         side={
           <>
-            {mine && (
+            {reports && (
               <Panel title={t('ts.mine.heading')}>
-                <p className="tabular text-4xl font-semibold tracking-tight text-ink-900">{shown}%</p>
+                <p className="tabular text-4xl font-semibold tracking-tight text-ink-900">{shown === null ? '—' : `${shown}%`}</p>
                 <input
                   type="range"
                   min={0}
                   max={100}
                   step={completionStep}
-                  value={shown}
+                  value={shown ?? 0}
                   aria-label={t('ts.mine.heading')}
                   onChange={(event) => setValue(Number(event.target.value))}
                   className="mt-4 w-full accent-brand-600"
                 />
-                <Button className="mt-4 w-full" disabled={shown === mine.completion_percentage} loading={setCompletion.isPending} onClick={saveProgress}>
+                <Button className="mt-4 w-full" disabled={shown === null || shown === current} loading={setCompletion.isPending} onClick={saveProgress}>
                   {t('act.save')}
                 </Button>
               </Panel>

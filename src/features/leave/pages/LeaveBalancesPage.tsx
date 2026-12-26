@@ -3,7 +3,6 @@ import { CalendarDays, Pencil } from 'lucide-react'
 import { PageHeader } from '@/components/layout'
 import { ListPanel, PersonCell, usePagedList, type FilterDef } from '@/components/shared'
 import { Button, ConfirmDialog, EmptyState, IconButton, Select, useToast, type Column } from '@/components/ui'
-import { useEmployees } from '@/features/employees/hooks'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { formatNumber, fullName } from '@/lib/format'
@@ -12,7 +11,7 @@ import { isLow, remaining } from '../balance'
 import { BalanceModal } from '../components/BalanceModal'
 import { leaveBalancesKey, useCalculateBalances, useLeaveTypes } from '../hooks'
 import { dictionary } from '../i18n'
-import type { LeaveBalance } from '../types'
+import type { EmployeeLeaveBalance } from '../types'
 
 const currentYear = new Date().getFullYear()
 
@@ -22,17 +21,12 @@ export default function LeaveBalancesPage() {
   const { t } = useI18n(dictionary)
   const toast = useToast()
   const [year, setYear] = useState(currentYear)
-  const [editing, setEditing] = useState<LeaveBalance | null>(null)
+  const [editing, setEditing] = useState<EmployeeLeaveBalance | null>(null)
   const [calculating, setCalculating] = useState(false)
   const types = useLeaveTypes()
-  const employees = useEmployees({ page: 1, limit: 100 })
   const calculate = useCalculateBalances()
 
-  const names = new Map((employees.data?.data ?? []).map((item) => [item.user_id, fullName(item.user)]))
-  const typeNames = new Map((types.data ?? []).map((item) => [item.leave_type_id, item.type_name]))
-  const nameOf = (id: number) => names.get(id) ?? ''
-
-  const filters: FilterDef<LeaveBalance>[] = [
+  const filters: FilterDef<EmployeeLeaveBalance>[] = [
     {
       key: 'type',
       label: t('lb.col.type'),
@@ -42,21 +36,21 @@ export default function LeaveBalancesPage() {
     },
   ]
 
-  const list = usePagedList<LeaveBalance>({
+  const list = usePagedList<EmployeeLeaveBalance>({
     queryKey: [...leaveBalancesKey, 'paged', year],
     fetchPage: (params) => leaveApi.balances({ ...params, year }),
-    search: (row) => nameOf(row.user_id),
+    search: (row) => fullName(row.user),
     filters,
   })
 
-  const columns: Column<LeaveBalance>[] = [
+  const columns: Column<EmployeeLeaveBalance>[] = [
     {
       key: 'employee',
       header: t('lb.col.employee'),
       mobile: 'primary',
-      cell: (row) => <PersonCell userId={row.user_id} name={nameOf(row.user_id)} />,
+      cell: (row) => <PersonCell userId={row.user_id} name={fullName(row.user)} />,
     },
-    { key: 'type', header: t('lb.col.type'), mobile: 'aside', cell: (row) => typeNames.get(row.leave_type_id) ?? '' },
+    { key: 'type', header: t('lb.col.type'), mobile: 'aside', cell: (row) => row.type_name },
     { key: 'total', header: t('lb.col.total'), cell: (row) => <span className="tabular">{formatNumber(row.total_days)}</span> },
     { key: 'carried', header: t('lb.col.carried'), cell: (row) => <span className="tabular">{formatNumber(row.carried_over)}</span> },
     { key: 'used', header: t('lb.col.used'), cell: (row) => <span className="tabular">{formatNumber(row.used_days)}</span> },
@@ -84,7 +78,7 @@ export default function LeaveBalancesPage() {
   const confirmCalculate = () => {
     calculate.mutate(year, {
       onSuccess: (result) => {
-        toast.success(t('lb.calcDone', { n: result.updated }))
+        toast.success(t('lb.calcDone', { n: result.created + result.updated }))
         setCalculating(false)
       },
       onError: (failure: Error) => {
@@ -108,14 +102,14 @@ export default function LeaveBalancesPage() {
         list={list}
         columns={columns}
         rowKey={(row) => row.balance_id}
-        rowLabel={(row) => nameOf(row.user_id)}
+        rowLabel={(row) => fullName(row.user)}
         caption={t('lb.title')}
         searchPlaceholder={t('lb.search')}
         noun="balance"
         empty={<EmptyState icon={CalendarDays} title={t('lb.empty')} />}
         toolbar={<Select aria-label={t('lb.year')} value={String(year)} onChange={(event) => changeYear(event.target.value)} options={yearOptions} />}
       />
-      {editing && <BalanceModal key={editing.balance_id} balance={editing} name={nameOf(editing.user_id)} onClose={() => setEditing(null)} />}
+      {editing && <BalanceModal key={editing.balance_id} balance={editing} name={fullName(editing.user)} onClose={() => setEditing(null)} />}
       <ConfirmDialog
         open={calculating}
         onClose={() => setCalculating(false)}

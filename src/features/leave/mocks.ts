@@ -2,14 +2,14 @@ import { http } from 'msw'
 import { mockPeople } from '@/mocks/people'
 import { authenticate } from '@/mocks/session'
 import { api, fail, latency, ok, paginate } from '@/mocks/utils'
-import { balances, leaveTypes, remaining, tierBonus, toLeaveType } from './store'
-import type { LeaveTypeBody, PaymentType, UpdateBalanceBody } from './types'
+import { balances, leaveTypes, remaining, tierBonus, toBalance, toEmployeeBalance, toLeaveType } from './store'
+import type { CalculateResult, LeaveTypeBody, PaymentType, UpdateBalanceBody } from './types'
 
 const payments: PaymentType[] = ['paid', 'half_paid', 'unpaid']
 
-const notFoundType = (id: number) => fail(404, `Leave type with ID ${id} not found`, `/leave-types/${id}`)
+const notFoundType = (id: number) => fail(404, `Leave type #${id} not found`, `/leave-types/${id}`)
 
-const notFoundBalance = (id: number) => fail(404, `Leave balance with ID ${id} not found`, `/leave-balances/${id}`)
+const notFoundBalance = (id: number) => fail(404, `Leave balance #${id} not found`, `/leave-balances/${id}`)
 
 async function readJson<T>(request: Request): Promise<Partial<T>> {
   try {
@@ -119,7 +119,7 @@ export const handlers = [
     const index = leaveTypes.findIndex((entry) => entry.id === id)
     if (index < 0) return notFoundType(id)
     leaveTypes.splice(index, 1)
-    return ok({ message: 'Leave type deleted successfully' })
+    return ok({ message: `Leave type #${id} deleted successfully` })
   }),
 
   http.get(api('/leave-balances/me'), async ({ request }) => {
@@ -128,7 +128,8 @@ export const handlers = [
     if (account instanceof Response) return account
     const year = readYear(request)
     if (year === null) return fail(400, 'year must be between 2000 and 2100', '/leave-balances/me')
-    return ok(balances.filter((item) => item.user_id === account.user_id && (year === undefined || item.year === year)))
+    const wanted = year ?? new Date().getFullYear()
+    return ok(balances.filter((item) => item.user_id === account.user_id && item.year === wanted).map(toBalance))
   }),
 
   http.get(api('/leave-balances'), async ({ request }) => {
@@ -138,7 +139,7 @@ export const handlers = [
     const year = readYear(request)
     if (year === null) return fail(400, 'year must be between 2000 and 2100', '/leave-balances')
     const wanted = year ?? new Date().getFullYear()
-    const items = balances.filter((item) => item.year === wanted).sort((a, b) => a.balance_id - b.balance_id)
+    const items = balances.filter((item) => item.year === wanted).sort((a, b) => a.balance_id - b.balance_id).map(toEmployeeBalance)
     return ok(paginate(items, request))
   }),
 
@@ -156,7 +157,7 @@ export const handlers = [
     if (body.carried_over !== undefined) item.carried_over = body.carried_over
     if (body.used_days !== undefined) item.used_days = body.used_days
     item.is_manual = true
-    return ok(item)
+    return ok(toEmployeeBalance(item))
   }),
 
   http.post(api('/leave-balances/calculate'), async ({ request }) => {
@@ -166,18 +167,24 @@ export const handlers = [
     const year = readYear(request)
     if (year === null) return fail(400, 'year must be between 2000 and 2100', '/leave-balances/calculate')
     const target = year ?? new Date().getFullYear()
-    let updated = 0
+    const result: CalculateResult = { year: target, created: 0, updated: 0, skippedManual: 0, skippedNotHired: 0 }
     for (const person of mockPeople) {
       if (!person.status) continue
+      if (Number(person.hire_date.slice(0, 4)) > target) {
+        result.skippedNotHired++
+        continue
+      }
       for (const type of leaveTypes) {
         if (type.payment === 'unpaid') continue
         const total = type.tiers ? type.days + tierBonus(person.hire_date, target) : type.days
         const current = balances.find((item) => item.user_id === person.user_id && item.leave_type_id === type.id && item.year === target)
         if (current) {
-          if (!current.is_manual && current.total_days !== total) {
-            current.total_days = total
-            updated++
+          if (current.is_manual) {
+            result.skippedManual++
+            continue
           }
+          current.total_days = total
+          result.updated++
           continue
         }
         const previous = balances.find((item) => item.user_id === person.user_id && item.leave_type_id === type.id && item.year === target - 1)
@@ -191,9 +198,9 @@ export const handlers = [
           used_days: 0,
           is_manual: false,
         })
-        updated++
+        result.created++
       }
     }
-    return ok({ updated }, 201)
+    return ok(result, 201)
   }),
 ]

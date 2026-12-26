@@ -32,9 +32,15 @@ function TasksListPage({ mode }: { mode: TasksMode }) {
 
   const rows = useMemo(() => {
     if (!query.data) return undefined
-    const source = mode === 'mine' ? query.data.filter((task) => task.assignments.some((item) => item.user_id === me)) : query.data
+    const source =
+      mode === 'mine' && role !== 'employee'
+        ? query.data.filter((task) => task.assignments?.some((item) => item.user_id === me))
+        : query.data
     return source.slice().sort((a, b) => a.deadline.localeCompare(b.deadline))
-  }, [query.data, mode, me])
+  }, [query.data, mode, me, role])
+
+  const showPeople = query.data?.some((task) => task.assignments) ?? false
+  const unresolved = mode === 'mine' && role !== 'employee' && !showPeople && Boolean(query.data?.length)
 
   const filters: FilterDef<Task>[] = [
     {
@@ -70,7 +76,7 @@ function TasksListPage({ mode }: { mode: TasksMode }) {
     filters,
   })
 
-  const columns = useTaskColumns({ refOf: people.refOf, today })
+  const columns = useTaskColumns({ refOf: people.refOf, today, showPeople })
 
   const newTask = (
     <ButtonLink to="/tasks/new" icon={Plus}>
@@ -93,7 +99,8 @@ function TasksListPage({ mode }: { mode: TasksMode }) {
         empty={
           <EmptyState
             icon={ListChecks}
-            title={t(mode === 'mine' ? 'ts.empty.mine' : 'ts.empty.title')}
+            title={t(unresolved ? 'ts.mine.unknown' : mode === 'mine' ? 'ts.empty.mine' : 'ts.empty.title')}
+            description={unresolved ? t('ts.mine.unknownDesc') : undefined}
             action={canCreate ? newTask : undefined}
           />
         }

@@ -2,7 +2,8 @@ import { http } from 'msw'
 import { api, fail, latency, ok, paginate } from '@/mocks/utils'
 import { authenticate } from '@/mocks/session'
 import { findPerson, mockPeople } from '@/mocks/people'
-import { lateAfter, type AttendanceRecord, type AttendanceStatus } from './types'
+import { getUser } from '@/mocks/users'
+import { lateAfter, type AttendanceEntry, type AttendanceRecord, type AttendanceStatus } from './types'
 
 const pad = (value: number) => String(value).padStart(2, '0')
 const isoOf = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
@@ -101,6 +102,9 @@ function build() {
 }
 
 const records = build()
+
+const toEntry = (record: AttendanceRecord): AttendanceEntry => ({ ...record, user: getUser(record.user_id) })
+
 let nextId = records.length + 1
 
 const byNewest = (a: AttendanceRecord, b: AttendanceRecord) =>
@@ -152,20 +156,20 @@ export const handlers = [
     const account = authenticate(request, ['manager', 'hr_admin'])
     if (account instanceof Response) return account
     const scope = account.role === 'hr_admin' ? null : subtreeIds(account.user_id)
-    const rows = records.filter((record) => !scope || scope.has(record.user_id)).sort(byNewest)
+    const rows = records.filter((record) => !scope || scope.has(record.user_id)).sort(byNewest).map(toEntry)
     return ok(paginate(rows, request))
   }),
 
   http.get(api('/attendance/employee/:id'), async ({ request, params }) => {
     await latency()
-    const account = authenticate(request, ['manager', 'hr_admin'])
+    const account = authenticate(request)
     if (account instanceof Response) return account
     const id = Number(params.id)
-    if (!findPerson(id)) return fail(404, 'Employee not found', pathOf(request))
-    if (account.role === 'manager' && !subtreeIds(account.user_id).has(id)) {
-      return fail(403, 'Forbidden resource', pathOf(request))
+    const allowed = account.role === 'hr_admin' || id === account.user_id || (account.role === 'manager' && subtreeIds(account.user_id).has(id))
+    if (!allowed) {
+      return fail(403, 'You do not have access to this attendance record', pathOf(request))
     }
-    const rows = records.filter((record) => record.user_id === id).sort(byNewest)
+    const rows = records.filter((record) => record.user_id === id).sort(byNewest).map(toEntry)
     return ok(paginate(rows, request))
   }),
 ]

@@ -1,4 +1,5 @@
 import type { PageParams, Paginated } from '@/types/common'
+import type { User } from '@/types/users'
 
 export type TaskPriority = 'low' | 'medium' | 'high'
 
@@ -22,13 +23,14 @@ export interface TaskAssignment {
 export interface Task {
   task_id: number
   assigned_by: number
+  assigner?: User
   task_title: string
   description: string | null
   deadline: string
   task_priority: TaskPriority
   task_status: TaskStatus
   created_at: string
-  assignments: TaskAssignment[]
+  assignments?: TaskAssignment[]
 }
 
 export type TasksList = Paginated<Task>
@@ -37,7 +39,7 @@ export type TasksQuery = PageParams
 
 export interface CreateTaskBody {
   task_title: string
-  description?: string
+  description: string
   deadline: string
   task_priority: TaskPriority
   assigned_user_ids: number[]

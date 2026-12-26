@@ -15,8 +15,14 @@ export const statusTones: Record<AttendanceStatus, Tone> = {
   on_leave: 'info',
 }
 
+const pad = (value: number) => String(value).padStart(2, '0')
+
+export function todayIso() {
+  const now = new Date()
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+
 export interface AttendancePerson {
-  name: string
   position: string | null
   department: string | null
 }
