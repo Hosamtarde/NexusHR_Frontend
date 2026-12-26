@@ -18,7 +18,7 @@ import {
 } from '@/components/ui'
 import { useI18n } from '@/i18n'
 import { formatDate } from '@/lib/format'
-import { useCategories, usePlan, useRemovePlan } from '../hooks'
+import { usePlan, useRemovePlan } from '../hooks'
 import { dictionary } from '../i18n'
 import { usePerformanceLabels } from '../labels'
 import { usePlanScope, usePlanTransition } from '../planTools'
@@ -39,7 +39,6 @@ export function PlanDetailPage() {
   const { scopeOf } = usePlanScope()
   const transition = usePlanTransition()
   const query = usePlan(planId)
-  const categories = useCategories()
   const remove = useRemovePlan()
   const [deleting, setDeleting] = useState(false)
   const plan = query.data
@@ -77,8 +76,6 @@ export function PlanDetailPage() {
     )
   }
 
-  const categoryName = (categoryId: number) =>
-    categories.data?.data.find((item) => item.category_id === categoryId)?.category_name ?? '—'
 
   const criteria = [...plan.criteria].sort((a, b) => a.display_order - b.display_order)
 
@@ -144,7 +141,7 @@ export function PlanDetailPage() {
                   <div className="min-w-0">
                     <p className="text-ink-900">{item.criteria_text}</p>
                     <p className="text-xs text-ink-500">
-                      {categoryName(item.category_id)} · {t('pf.crit.max')}: {item.max_score}
+                      {item.category.category_name} · {t('pf.crit.max')}: {item.max_score}
                     </p>
                   </div>
                   <span className="tabular shrink-0 rounded-lg bg-brand-50 px-2.5 py-1 text-sm font-semibold text-brand-800">

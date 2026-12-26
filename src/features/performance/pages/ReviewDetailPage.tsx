@@ -18,7 +18,7 @@ import {
 import { useI18n } from '@/i18n'
 import { formatDate, formatNumber } from '@/lib/format'
 import { RatingBadge } from '../components/RatingBadge'
-import { useCategories, useReopenReview, useReview } from '../hooks'
+import { useReopenReview, useReview } from '../hooks'
 import { dictionary } from '../i18n'
 import { usePerformanceLabels } from '../labels'
 import { usePerformancePeople } from '../people'
@@ -35,7 +35,6 @@ export function ReviewDetailPage() {
   const { role } = useAuth()
   const labels = usePerformanceLabels()
   const people = usePerformancePeople()
-  const categories = useCategories()
   const reopen = useReopenReview()
   const query = useReview(reviewId)
   const review = query.data
@@ -74,14 +73,14 @@ export function ReviewDetailPage() {
     )
   }
 
-  const name = people.nameOf(review.reviewed_user_id)
+  const name = people.nameOf(review.reviewed_user_id, review.reviewedUser)
   const submitted = review.review_status === 'submitted'
   const canFill = role === 'hr_admin' || role === 'manager'
-  const criteria = [...review.plan.criteria].sort((a, b) => a.display_order - b.display_order)
+  const criteria = review.scores.map((item) => item.criterion).sort((a, b) => a.display_order - b.display_order)
   const scores = scoreMap(review.scores)
   const maxTotal = criteria.reduce((sum, item) => sum + item.max_score, 0)
   const categoryName = (categoryId: number) =>
-    categories.data?.data.find((item) => item.category_id === categoryId)?.category_name ?? '—'
+    criteria.find((item) => item.category_id === categoryId)?.category.category_name ?? '—'
 
   const handleReopen = () => {
     reopen.mutate(review.review_id, {
@@ -178,7 +177,7 @@ export function ReviewDetailPage() {
                         review.reviewed_by === null || people.isPending ? (
                           '—'
                         ) : (
-                          <PersonCell userId={review.reviewed_by} name={people.nameOf(review.reviewed_by)} size="sm" />
+                          <PersonCell userId={review.reviewed_by} name={people.nameOf(review.reviewed_by, review.reviewer)} size="sm" />
                         ),
                     },
                   ]}

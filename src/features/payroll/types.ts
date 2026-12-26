@@ -1,3 +1,5 @@
+import type { User } from '@/types/users'
+
 export const runScopes = ['all', 'one'] as const
 
 export type RunScope = (typeof runScopes)[number]
@@ -7,6 +9,7 @@ export const amountMin = 0
 export interface Payslip {
   payroll_id: number
   user_id: number
+  user?: User
   basic_salary: number
   bonuses: number
   deductions: number
@@ -21,10 +24,9 @@ export interface GenerateBody {
   bonuses?: number
 }
 
-export interface GenerateResult {
-  generated: number
-  skipped: number
-}
+type Amount = 'basic_salary' | 'bonuses' | 'deductions' | 'net_salary'
+
+export type PayslipRecord = Omit<Payslip, Amount> & Record<Amount, string | number>
 
 export interface UpdatePayslipBody {
   bonuses?: number

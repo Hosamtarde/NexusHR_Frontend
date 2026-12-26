@@ -1,8 +1,9 @@
 import { http } from 'msw'
 import { findPerson, mockPeople, type MockPerson } from '@/mocks/people'
 import { authenticate } from '@/mocks/session'
+import { getUser } from '@/mocks/users'
 import { api, fail, latency, ok, paginate } from '@/mocks/utils'
-import { amountMin, type GenerateBody, type GenerateResult, type Payslip, type UpdatePayslipBody } from './types'
+import { amountMin, type GenerateBody, type Payslip, type PayslipRecord, type UpdatePayslipBody } from './types'
 
 const hr = ['hr_admin'] as const
 const everyone = ['hr_admin', 'manager', 'employee'] as const
@@ -67,6 +68,22 @@ const payslips: Payslip[] = buildSeed()
 const ordered = () =>
   [...payslips].sort((a, b) => b.salary_month.localeCompare(a.salary_month) || b.payroll_id - a.payroll_id)
 
+const toOwn = (item: Payslip): PayslipRecord => ({
+  ...item,
+  basic_salary: item.basic_salary.toFixed(2),
+  bonuses: item.bonuses.toFixed(2),
+  deductions: item.deductions.toFixed(2),
+  net_salary: item.net_salary.toFixed(2),
+})
+
+const toRecord = (item: Payslip): PayslipRecord => ({ ...toOwn(item), user: getUser(item.user_id) })
+
+const toCreated = (item: Payslip): PayslipRecord => ({
+  ...item,
+  bonuses: item.bonuses.toFixed(2),
+  deductions: item.deductions.toFixed(2),
+})
+
 const nextId = () => Math.max(0, ...payslips.map((item) => item.payroll_id)) + 1
 
 const exists = (userId: number, month: string) =>
@@ -123,27 +140,20 @@ export const handlers = [
     const errors = generateErrors(body)
     if (errors.length > 0) return fail(400, errors, path)
     const input = body as unknown as GenerateBody
+    const month = `${input.salary_month.slice(0, 7)}-01`
     const bonuses = input.bonuses ?? 0
     if (input.user_id !== undefined) {
       const person = findPerson(input.user_id)
-      if (!person || !person.status) return fail(404, `User with ID ${input.user_id} not found`, path)
-      if (exists(person.user_id, input.salary_month)) {
-        return fail(409, 'Payroll already generated for this employee and month', path)
+      if (!person || !person.status) return fail(404, `Employee profile #${input.user_id} not found`, path)
+      if (exists(person.user_id, month)) {
+        return fail(409, `Payroll for this employee already generated for ${month}`, path)
       }
-      issue(person, input.salary_month, bonuses)
-      return ok<GenerateResult>({ generated: 1, skipped: 0 }, 201)
+      return ok(toCreated(issue(person, month, bonuses)), 201)
     }
-    let generated = 0
-    let skipped = 0
-    for (const person of activePeople()) {
-      if (exists(person.user_id, input.salary_month)) {
-        skipped += 1
-        continue
-      }
-      issue(person, input.salary_month, bonuses)
-      generated += 1
-    }
-    return ok<GenerateResult>({ generated, skipped }, 201)
+    const created = activePeople()
+      .filter((person) => !exists(person.user_id, month))
+      .map((person) => issue(person, month, bonuses))
+    return ok(created.map(toCreated), 201)
   }),
 
   http.get(api('/payroll/me'), async ({ request }) => {
@@ -151,8 +161,8 @@ export const handlers = [
     const session = authenticate(request, everyone)
     if (session instanceof Response) return session
     const mine = ordered().filter((item) => item.user_id === session.user_id)
-    if (mine.length === 0) return fail(404, 'No payroll records found', pathOf(request))
-    return ok(paginate(mine, request))
+    if (mine.length === 0) return fail(404, `No payroll records found for user #${session.user_id}`, pathOf(request))
+    return ok(paginate(mine.map(toOwn), request))
   }),
 
   http.get(api('/payroll/employee/:id'), async ({ request, params }) => {
@@ -161,15 +171,15 @@ export const handlers = [
     if (session instanceof Response) return session
     const userId = Number(params.id)
     const rows = ordered().filter((item) => item.user_id === userId)
-    if (rows.length === 0) return fail(404, 'No payroll records found', pathOf(request))
-    return ok(paginate(rows, request))
+    if (rows.length === 0) return fail(404, `No payroll records found for user #${userId}`, pathOf(request))
+    return ok(paginate(rows.map(toOwn), request))
   }),
 
   http.get(api('/payroll'), async ({ request }) => {
     await latency()
     const session = authenticate(request, hr)
     if (session instanceof Response) return session
-    return ok(paginate(ordered(), request))
+    return ok(paginate(ordered().map(toRecord), request))
   }),
 
   http.get(api('/payroll/:id'), async ({ request, params }) => {
@@ -178,8 +188,8 @@ export const handlers = [
     if (session instanceof Response) return session
     const id = Number(params.id)
     const item = payslips.find((entry) => entry.payroll_id === id)
-    if (!item) return fail(404, `Payroll with ID ${id} not found`, pathOf(request))
-    return ok({ ...item })
+    if (!item) return fail(404, `Payroll record #${id} not found`, pathOf(request))
+    return ok(toRecord(item))
   }),
 
   http.put(api('/payroll/:id'), async ({ request, params }) => {
@@ -194,12 +204,12 @@ export const handlers = [
     if (errors.length > 0) return fail(400, errors, path)
     const id = Number(params.id)
     const item = payslips.find((entry) => entry.payroll_id === id)
-    if (!item) return fail(404, `Payroll with ID ${id} not found`, path)
+    if (!item) return fail(404, `Payroll record #${id} not found`, path)
     const input = body as UpdatePayslipBody
     if (input.bonuses !== undefined) item.bonuses = money(input.bonuses)
     if (input.deductions !== undefined) item.deductions = money(input.deductions)
     item.net_salary = money(item.basic_salary + item.bonuses - item.deductions)
-    return ok({ ...item })
+    return ok(toRecord(item))
   }),
 
   http.delete(api('/payroll/:id'), async ({ request, params }) => {
@@ -208,8 +218,8 @@ export const handlers = [
     if (session instanceof Response) return session
     const id = Number(params.id)
     const index = payslips.findIndex((entry) => entry.payroll_id === id)
-    if (index < 0) return fail(404, `Payroll with ID ${id} not found`, pathOf(request))
+    if (index < 0) return fail(404, `Payroll record #${id} not found`, pathOf(request))
     payslips.splice(index, 1)
-    return ok(null)
+    return ok({ message: `Payroll record #${id} deleted successfully` })
   }),
 ]

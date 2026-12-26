@@ -99,7 +99,7 @@ function PayslipView({ slip, isHr }: { slip: Payslip; isHr: boolean }) {
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
-  const name = people.isPending ? '—' : people.nameOf(slip.user_id) || `#${slip.user_id}`
+  const name = people.isPending ? '—' : people.nameOf(slip.user_id, slip.user) || `#${slip.user_id}`
   const month = formatMonth(slip.salary_month)
   const backTo = isHr ? '/payroll/payslips' : '/payroll/me'
 

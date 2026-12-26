@@ -121,7 +121,8 @@ function PlanEditor({ plan, categories }: { plan: Plan | null; categories: Categ
     setForm((current) => ({ ...current, criteria: current.criteria.filter((_, position) => position !== index) }))
 
   const usedCategories = new Set(form.criteria.map((row) => row.category))
-  const categoryOptions = categories
+  const planCategories = (plan?.criteria ?? []).map((item) => item.category)
+  const categoryOptions = [...new Map([...planCategories, ...categories].map((item) => [item.category_id, item])).values()]
     .filter((item) => item.is_active || usedCategories.has(String(item.category_id)))
     .map((item) => ({ value: String(item.category_id), label: item.category_name }))
 

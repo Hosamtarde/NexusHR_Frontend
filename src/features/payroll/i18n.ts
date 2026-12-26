@@ -47,7 +47,6 @@ export const dictionary = defineBi({
   'pr.run.skipped': ['سيُتخطى', 'Will be skipped'],
   'pr.run.skippedNote': ['{n} موظفًا لديهم قسيمة لهذا الشهر وسيُتخطون.', '{n} employees already have a payslip for this month and will be skipped.'],
   'pr.run.existsOne': ['هذا الموظف لديه قسيمة لهذا الشهر بالفعل.', 'This employee already has a payslip for this month.'],
-  'pr.run.skippedN': ['تم تخطي {n}', '{n} skipped'],
   'pr.detail.title': ['رواتب {month}', 'Payroll for {month}'],
   'pr.detail.search': ['ابحث عن موظف', 'Search employees'],
   'pr.detail.back': ['كل الدفعات', 'All runs'],

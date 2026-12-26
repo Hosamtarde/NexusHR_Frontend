@@ -150,7 +150,7 @@ async function readJson<T>(request: Request): Promise<Partial<T>> {
   }
 }
 
-const notFound = (id: number) => fail(404, `Application with ID ${id} not found`, `/recruitment/${id}`)
+const notFound = (id: number) => fail(404, `Application #${id} not found`, `/recruitment/${id}`)
 
 const fieldText = (form: FormData, key: string) => {
   const value = form.get(key)
@@ -198,9 +198,11 @@ export const handlers = [
     if (phone.length > applicantPhoneMax) messages.push(`phone_number must be shorter than or equal to ${applicantPhoneMax} characters`)
     if (!position) messages.push('applied_position should not be empty')
     else if (position.length > appliedPositionMax) messages.push(`applied_position must be shorter than or equal to ${appliedPositionMax} characters`)
-    if (!(file instanceof File)) messages.push('cv_file is required')
-    else if (!file.name.toLowerCase().endsWith('.pdf')) messages.push('Only PDF files are allowed')
-    else if (file.size > cvMaxMb * 1024 * 1024) messages.push(`File too large. Maximum size is ${cvMaxMb}MB`)
+    if (messages.length === 0) {
+      if (!(file instanceof File)) return fail(400, 'CV file is required', path)
+      if (!file.name.toLowerCase().endsWith('.pdf')) return fail(400, 'Only PDF files are allowed', path)
+    }
+    if (file instanceof File && file.size > cvMaxMb * 1024 * 1024) messages.push(`File too large. Maximum size is ${cvMaxMb}MB`)
     if (messages.length > 0) return fail(400, messages, path)
     sentAt.splice(0, sentAt.length, ...recent, now)
     const id = Math.max(0, ...store.map((item) => item.application_id)) + 1
@@ -266,9 +268,14 @@ export const handlers = [
     if (!status) {
       return fail(400, `status must be one of the following values: ${recruitmentStatuses.join(', ')}`, path)
     }
-    if (status === 'interview_scheduled') return fail(400, 'Use the interview route to schedule an interview', path)
+    if (status === 'interview_scheduled') return fail(400, 'Use the interview scheduling endpoint to move an application to interview_scheduled.', path)
     if (!nextStatuses[item.status].includes(status)) {
-      return fail(400, `Cannot change status from ${item.status} to ${status}`, path)
+      const allowed = nextStatuses[item.status]
+      const message =
+        allowed.length === 0
+          ? `This application is already ${item.status} and cannot change again.`
+          : `An application that is ${item.status} can only move to: ${allowed.join(', ')}.`
+      return fail(400, message, path)
     }
     item.status = status
     return ok(toResponse(item))
@@ -286,9 +293,9 @@ export const handlers = [
     const time = typeof body.interview_at === 'string' ? new Date(body.interview_at).getTime() : Number.NaN
     if (Number.isNaN(time)) return fail(400, 'interview_at must be a valid ISO 8601 date string', path)
     if (item.status !== 'shortlisted' && item.status !== 'interview_scheduled') {
-      return fail(400, 'An interview can only be scheduled for shortlisted applications', path)
+      return fail(400, `An application that is ${item.status} cannot be scheduled for an interview.`, path)
     }
-    if (time <= Date.now()) return fail(400, 'Interview time must be in the future', path)
+    if (time <= Date.now()) return fail(400, 'The interview time must be in the future', path)
     item.interview_at = new Date(time).toISOString()
     item.meeting_url ??= meetingOf(item.application_id)
     item.reminder_sent_at = null
@@ -304,6 +311,6 @@ export const handlers = [
     const index = store.findIndex((entry) => entry.application_id === id)
     if (index < 0) return notFound(id)
     store.splice(index, 1)
-    return ok({ message: 'Application deleted successfully' })
+    return ok({ message: `Application #${id} deleted successfully` })
   }),
 ]

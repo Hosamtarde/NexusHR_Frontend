@@ -1,11 +1,13 @@
 import type { Role } from '@/types/auth'
 import type { PageParams, Paginated } from '@/types/common'
+import type { User } from '@/types/users'
 
 export type ActivityAction = 'create' | 'update' | 'delete'
 
 export interface ActivityLog {
   log_id: number
   user_id: number | null
+  user: User | null
   action: ActivityAction
   entity: string
   entity_id: number | null

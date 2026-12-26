@@ -25,7 +25,7 @@ export function AllPayslipsPage() {
     ...new Set(people.rows.map((row) => row.department_name).filter((name): name is string => Boolean(name))),
   ].sort((a, b) => a.localeCompare(b))
 
-  const nameOf = (userId: number) => people.nameOf(userId) || `#${userId}`
+  const nameOf = (row: Payslip) => people.nameOf(row.user_id, row.user) || `#${row.user_id}`
 
   const filters: FilterDef<Payslip>[] = [
     {
@@ -46,10 +46,10 @@ export function AllPayslipsPage() {
 
   const list = useList<Payslip>({
     query: { data: rows, isPending: query.isPending, isError: query.isError, refetch: query.refetch },
-    search: (row) => people.nameOf(row.user_id),
+    search: (row) => people.nameOf(row.user_id, row.user),
     filters,
     sorters: {
-      name: (a, b) => people.nameOf(a.user_id).localeCompare(people.nameOf(b.user_id)),
+      name: (a, b) => nameOf(a).localeCompare(nameOf(b)),
       month: (a, b) => a.salary_month.localeCompare(b.salary_month),
       net: (a, b) => a.net_salary - b.net_salary,
     },
@@ -68,7 +68,7 @@ export function AllPayslipsPage() {
         ) : (
           <PersonCell
             userId={row.user_id}
-            name={nameOf(row.user_id)}
+            name={nameOf(row)}
             subtitle={people.positionOf(row.user_id) ?? undefined}
             size="sm"
           />
@@ -109,7 +109,7 @@ export function AllPayslipsPage() {
         columns={columns}
         rowKey={(row) => row.payroll_id}
         rowHref={(row) => `/payroll/payslips/${row.payroll_id}`}
-        rowLabel={(row) => nameOf(row.user_id)}
+        rowLabel={(row) => nameOf(row)}
         caption={t('pr.all.caption')}
         searchPlaceholder={t('pr.detail.search')}
         noun="payslip"

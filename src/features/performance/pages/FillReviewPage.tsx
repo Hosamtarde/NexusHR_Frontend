@@ -19,26 +19,32 @@ import { useI18n } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { formatDate } from '@/lib/format'
 import { RatingBadge } from '../components/RatingBadge'
-import { useReview, useSubmitReview } from '../hooks'
+import { usePlan, useReview, useSubmitReview } from '../hooks'
 import { dictionary } from '../i18n'
 import { usePerformancePeople } from '../people'
-import { scoreNoteMax, type Review, type ReviewForm, type SubmitReviewBody } from '../types'
-import { percentOf } from '../utils'
+import { scoreNoteMax, type PlanCriterion, type Review, type ReviewForm, type SubmitReviewBody } from '../types'
+import { percentOf, scoreMap } from '../utils'
 
 const errorStatus = (error: unknown) =>
   typeof error === 'object' && error !== null && 'status' in error && typeof error.status === 'number' ? error.status : undefined
 
-function FillForm({ review }: { review: Review }) {
+const initialForm = (review: Review): ReviewForm => ({
+  scores: scoreMap(review.scores),
+  notes: Object.fromEntries(review.scores.map((item) => [item.criteria_id, item.note ?? ''])),
+  comment: review.reviewer_comment ?? '',
+})
+
+function FillForm({ review, planCriteria }: { review: Review; planCriteria: PlanCriterion[] }) {
   const { t } = useI18n(dictionary)
   const navigate = useNavigate()
   const toast = useToast()
   const people = usePerformancePeople()
   const submit = useSubmitReview()
-  const [form, setForm] = useState<ReviewForm>({ scores: {}, notes: {}, comment: '' })
+  const [form, setForm] = useState<ReviewForm>(() => initialForm(review))
   const [attempted, setAttempted] = useState(false)
 
-  const criteria = [...review.plan.criteria].sort((a, b) => a.display_order - b.display_order)
-  const name = people.nameOf(review.reviewed_user_id)
+  const criteria = [...planCriteria].sort((a, b) => a.display_order - b.display_order)
+  const name = people.nameOf(review.reviewed_user_id, review.reviewedUser)
   const answered = criteria.filter((item) => form.scores[item.criteria_id] !== undefined).length
   const percent = Number(percentOf(criteria, form.scores))
   const totalScore = criteria.reduce((sum, item) => sum + (form.scores[item.criteria_id] ?? 0), 0)
@@ -200,6 +206,7 @@ export function FillReviewPage() {
   const { id } = useParams()
   const query = useReview(Number(id))
   const review = query.data
+  const plan = usePlan(review?.plan_id ?? 0)
 
   if (query.isPending) {
     return (
@@ -250,5 +257,21 @@ export function FillReviewPage() {
     )
   }
 
-  return <FillForm key={review.review_id} review={review} />
+  if (plan.isPending) {
+    return (
+      <Panel>
+        <SkeletonBlock />
+      </Panel>
+    )
+  }
+
+  if (!plan.data) {
+    return (
+      <Panel>
+        <ErrorState onRetry={() => void plan.refetch()} />
+      </Panel>
+    )
+  }
+
+  return <FillForm key={review.review_id} review={review} planCriteria={plan.data.criteria} />
 }

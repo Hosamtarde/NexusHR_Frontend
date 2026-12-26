@@ -3,6 +3,7 @@ import { getLang } from '@/i18n/runtime'
 import type { MockAccount } from '@/mocks/accounts'
 import { findDepartment, findPerson, mockPeople } from '@/mocks/people'
 import { authenticate } from '@/mocks/session'
+import { findUser, getUser } from '@/mocks/users'
 import { api, fail, latency, ok, paginate } from '@/mocks/utils'
 import {
   categoryDescriptionMax,
@@ -19,14 +20,16 @@ import {
   type Category,
   type CategoryBody,
   type CriterionBody,
-  type Plan,
+  type CriterionRecord,
   type PlanBody,
-  type PlanCriterion,
+  type PlanRecord,
   type PlanStatus,
-  type Review,
-  type ReviewPlan,
+  type PlanSummary,
+  type ReviewRecord,
   type ReviewStatus,
+  type ReviewSummaryRecord,
   type ScoreBody,
+  type ScoreRecord,
   type SubmitReviewBody,
 } from './types'
 
@@ -139,7 +142,7 @@ const generalCriteria: CriterionSeed[] = [
   [2, 'ينجز المهام المسندة إليه في مواعيدها', 'Completes assigned tasks on time', 25],
   [3, 'يتعاون مع زملائه ويشارك المعرفة', 'Collaborates with teammates and shares knowledge', 20],
   [4, 'يلتزم بأوقات الدوام وسياسات الشركة', 'Keeps to working hours and company policies', 15],
-  [5, 'يبادر باقتراح تحسينات ويطوّر مهاراته', 'Proposes improvements and develops their skills', 10],
+  [5, 'يبادر باقتراح تحسينات ويطوّر مهاراته', 'Proposes improvements and develops their abilities', 10],
 ]
 
 const salesCriteria: CriterionSeed[] = [
@@ -238,7 +241,7 @@ function seedReviews(): StoredReview[] {
         review_id: reviewId,
         plan_id: plan.plan_id,
         reviewed_user_id: userId,
-        reviewed_by: reviewerOf(userId),
+        reviewed_by: submitted ? reviewerOf(userId) : null,
         status: submitted ? 'submitted' : 'pending',
         total_score: submitted ? scores.reduce((sum, item) => sum + item.score, 0) : null,
         final_percentage: percentage,
@@ -299,19 +302,26 @@ function toCategory(item: StoredCategory): Category {
   }
 }
 
-function toCriterion(planId: number, item: StoredCriterion): PlanCriterion {
+const categoryOf = (id: number): Category => {
+  const category = categories.find((entry) => entry.category_id === id)
+  if (!category) throw new Error(`Unknown mock category ${id}`)
+  return toCategory(category)
+}
+
+function toCriterion(planId: number, item: StoredCriterion): CriterionRecord {
   return {
     criteria_id: item.criteria_id,
     plan_id: planId,
     category_id: item.category_id,
+    category: categoryOf(item.category_id),
     criteria_text: item.text[getLang()],
-    weight: item.weight,
+    weight: item.weight.toFixed(2),
     max_score: item.max_score,
     display_order: item.display_order,
   }
 }
 
-function toPlan(item: StoredPlan): Plan {
+function toPlanSummary(item: StoredPlan): PlanSummary {
   const lang = getLang()
   return {
     plan_id: item.plan_id,
@@ -324,45 +334,59 @@ function toPlan(item: StoredPlan): Plan {
     submission_start: item.submission_start,
     submission_end: item.submission_end,
     plan_status: item.status,
-    criteria: item.criteria.map((criterion) => toCriterion(item.plan_id, criterion)),
     created_at: item.created_at,
   }
 }
 
-function toReviewPlan(item: StoredPlan): ReviewPlan {
-  const plan = toPlan(item)
-  return {
-    plan_id: plan.plan_id,
-    plan_name: plan.plan_name,
-    submission_start: plan.submission_start,
-    submission_end: plan.submission_end,
-    plan_status: plan.plan_status,
-    criteria: plan.criteria,
-  }
-}
+const toPlan = (item: StoredPlan): PlanRecord => ({
+  ...toPlanSummary(item),
+  criteria: item.criteria.map((criterion) => toCriterion(item.plan_id, criterion)),
+})
 
-function toReview(item: StoredReview): Review {
-  const lang = getLang()
-  const plan = plans.find((entry) => entry.plan_id === item.plan_id) ?? plans[0]!
+const planOf = (id: number) => plans.find((entry) => entry.plan_id === id) ?? plans[0]!
+
+function toReviewSummary(item: StoredReview): ReviewSummaryRecord {
   return {
     review_id: item.review_id,
     plan_id: item.plan_id,
     reviewed_user_id: item.reviewed_user_id,
     reviewed_by: item.reviewed_by,
     review_status: item.status,
-    total_score: item.total_score,
-    final_percentage: item.final_percentage,
-    reviewer_comment: item.comment ? item.comment[lang] : null,
+    total_score: item.total_score === null ? null : item.total_score.toFixed(2),
+    final_percentage: item.final_percentage === null ? null : item.final_percentage.toFixed(2),
+    reviewer_comment: item.comment ? item.comment[getLang()] : null,
     submitted_at: item.submitted_at,
-    scores: item.scores.map((score) => ({
-      criteria_id: score.criteria_id,
-      score: score.score,
-      note: score.note ? score.note[lang] : null,
-    })),
-    plan: toReviewPlan(plan),
+    plan: toPlanSummary(planOf(item.plan_id)),
     created_at: item.created_at,
   }
 }
+
+const toPendingReview = (item: StoredReview): ReviewSummaryRecord => ({
+  ...toReviewSummary(item),
+  reviewedUser: getUser(item.reviewed_user_id),
+})
+
+const toScores = (item: StoredReview): ScoreRecord[] =>
+  planOf(item.plan_id).criteria.flatMap((criterion) => {
+    const score = item.scores.find((entry) => entry.criteria_id === criterion.criteria_id)
+    if (!score) return []
+    return [
+      {
+        criteria_id: criterion.criteria_id,
+        criterion: toCriterion(item.plan_id, criterion),
+        score: score.score,
+        note: score.note ? score.note[getLang()] : null,
+      },
+    ]
+  })
+
+const toOwnReview = (item: StoredReview): ReviewRecord => ({ ...toReviewSummary(item), scores: toScores(item) })
+
+const toReview = (item: StoredReview): ReviewRecord => ({
+  ...toOwnReview(item),
+  reviewedUser: getUser(item.reviewed_user_id),
+  reviewer: item.reviewed_by === null ? null : findUser(item.reviewed_by),
+})
 
 async function readJson<T>(request: Request): Promise<Partial<T>> {
   try {
@@ -375,11 +399,11 @@ async function readJson<T>(request: Request): Promise<Partial<T>> {
 
 const forbidden = (path: string) => fail(403, 'Forbidden resource', path)
 
-const categoryNotFound = (id: number) => fail(404, `Category with ID ${id} not found`, `/performance/categories/${id}`)
+const categoryNotFound = (id: number) => fail(404, `Criteria category #${id} not found`, `/performance/categories/${id}`)
 
-const planNotFound = (id: number) => fail(404, `Plan with ID ${id} not found`, `/performance/plans/${id}`)
+const planNotFound = (id: number) => fail(404, `Evaluation plan #${id} not found`, `/performance/plans/${id}`)
 
-const reviewNotFound = (id: number) => fail(404, `Review with ID ${id} not found`, `/performance/reviews/${id}`)
+const reviewNotFound = (id: number) => fail(404, `Review #${id} not found`, `/performance/reviews/${id}`)
 
 function categoryMessages(body: Partial<CategoryBody>, partial: boolean) {
   const messages: string[] = []
@@ -396,7 +420,6 @@ function categoryMessages(body: Partial<CategoryBody>, partial: boolean) {
       messages.push(`description must be shorter than or equal to ${categoryDescriptionMax} characters`)
     }
   }
-  if (body.is_active !== undefined && typeof body.is_active !== 'boolean') messages.push('is_active must be a boolean value')
   return messages
 }
 
@@ -507,7 +530,7 @@ function createPendingReviews(plan: StoredPlan) {
       review_id: id++,
       plan_id: plan.plan_id,
       reviewed_user_id: person.user_id,
-      reviewed_by: reviewerOf(person.user_id),
+      reviewed_by: null,
       status: 'pending',
       total_score: null,
       final_percentage: null,
@@ -559,9 +582,8 @@ export const handlers = [
     await latency()
     const account = authenticate(request)
     if (account instanceof Response) return account
-    const includeInactive = new URL(request.url).searchParams.get('includeInactive') === 'true'
     const items = categories
-      .filter((item) => includeInactive || item.is_active)
+      .filter((item) => item.is_active)
       .sort((a, b) => a.category_id - b.category_id)
       .map(toCategory)
     return ok(paginate(items, request))
@@ -580,7 +602,7 @@ export const handlers = [
       category_id: Math.max(0, ...categories.map((item) => item.category_id)) + 1,
       name: bi(name, name),
       description: description ? bi(description, description) : null,
-      is_active: body.is_active ?? true,
+      is_active: true,
       created_at: new Date().toISOString(),
     }
     categories.push(created)
@@ -605,7 +627,6 @@ export const handlers = [
       const description = body.description.trim()
       item.description = description ? bi(description, description) : null
     }
-    if (body.is_active !== undefined) item.is_active = body.is_active
     return ok(toCategory(item))
   }),
 
@@ -614,13 +635,11 @@ export const handlers = [
     const account = authenticate(request, ['hr_admin'])
     if (account instanceof Response) return account
     const id = Number(params.id)
-    const index = categories.findIndex((entry) => entry.category_id === id)
-    if (index < 0) return categoryNotFound(id)
-    if (plans.some((plan) => plan.criteria.some((criterion) => criterion.category_id === id))) {
-      return fail(409, 'Category is used by evaluation plans', pathOf(request))
-    }
-    categories.splice(index, 1)
-    return ok({ message: 'Category deleted successfully' })
+    const item = categories.find((entry) => entry.category_id === id)
+    if (!item) return categoryNotFound(id)
+    if (!item.is_active) return fail(400, `Criteria category #${id} is already inactive`, pathOf(request))
+    item.is_active = false
+    return ok({ message: `Criteria category #${id} has been deactivated` })
   }),
 
   http.get(api('/performance/plans'), async ({ request }) => {
@@ -630,7 +649,7 @@ export const handlers = [
     const items = plans
       .slice()
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .map(toPlan)
+      .map(toPlanSummary)
     return ok(paginate(items, request))
   }),
 
@@ -669,7 +688,7 @@ export const handlers = [
     const id = Number(params.id)
     const plan = plans.find((entry) => entry.plan_id === id)
     if (!plan) return planNotFound(id)
-    if (plan.status !== 'draft') return fail(400, 'Only draft plans can be edited', pathOf(request))
+    if (plan.status !== 'draft') return fail(400, `Only a draft plan can be edited. This plan is ${plan.status}.`, pathOf(request))
     const body = await readJson<PlanBody>(request)
     const messages = planMessages(body)
     if (messages.length > 0) return fail(400, messages, pathOf(request))
@@ -685,9 +704,9 @@ export const handlers = [
     const index = plans.findIndex((entry) => entry.plan_id === id)
     const plan = plans[index]
     if (!plan) return planNotFound(id)
-    if (plan.status !== 'draft') return fail(400, 'Only draft plans can be deleted', pathOf(request))
+    if (plan.status !== 'draft') return fail(400, `Only a draft plan can be deleted. This plan is ${plan.status} and is now a record.`, pathOf(request))
     plans.splice(index, 1)
-    return ok({ message: 'Plan deleted successfully' })
+    return ok({ message: `Evaluation plan #${id} has been deleted` })
   }),
 
   http.patch(api('/performance/plans/:id/activate'), async ({ request, params }) => {
@@ -697,7 +716,7 @@ export const handlers = [
     const id = Number(params.id)
     const plan = plans.find((entry) => entry.plan_id === id)
     if (!plan) return planNotFound(id)
-    if (plan.status !== 'draft') return fail(400, 'Only draft plans can be activated', pathOf(request))
+    if (plan.status !== 'draft') return fail(400, `Only a draft plan can be activated. This plan is already ${plan.status}.`, pathOf(request))
     plan.status = 'active'
     createPendingReviews(plan)
     return ok(toPlan(plan))
@@ -710,7 +729,7 @@ export const handlers = [
     const id = Number(params.id)
     const plan = plans.find((entry) => entry.plan_id === id)
     if (!plan) return planNotFound(id)
-    if (plan.status !== 'active') return fail(400, 'Only active plans can be closed', pathOf(request))
+    if (plan.status !== 'active') return fail(400, `Only an active plan can be closed. This plan is ${plan.status}.`, pathOf(request))
     plan.status = 'closed'
     return ok(toPlan(plan))
   }),
@@ -723,7 +742,7 @@ export const handlers = [
       .filter((review) => review.status === 'pending' && canSubmit(account, review))
       .filter((review) => plans.some((plan) => plan.plan_id === review.plan_id && plan.status === 'active'))
       .sort((a, b) => a.review_id - b.review_id)
-      .map(toReview)
+      .map(toPendingReview)
     return ok(items)
   }),
 
@@ -734,7 +753,7 @@ export const handlers = [
     const items = reviews
       .filter((review) => review.reviewed_user_id === account.user_id && review.status === 'submitted')
       .sort((a, b) => (b.submitted_at ?? '').localeCompare(a.submitted_at ?? ''))
-      .map(toReview)
+      .map(toOwnReview)
     return ok(items)
   }),
 
@@ -745,9 +764,9 @@ export const handlers = [
     const userId = Number(params.userId)
     if (!findPerson(userId)) return fail(404, `User with ID ${userId} not found`, pathOf(request))
     const items = reviews
-      .filter((review) => review.reviewed_user_id === userId && canSee(account, review))
+      .filter((review) => review.reviewed_user_id === userId && review.status === 'submitted' && canSee(account, review))
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .map(toReview)
+      .map(toReviewSummary)
     return ok(items)
   }),
 
@@ -771,7 +790,7 @@ export const handlers = [
     const review = reviews.find((entry) => entry.review_id === id)
     if (!review) return reviewNotFound(id)
     if (!canSubmit(account, review)) return forbidden(path)
-    if (review.status !== 'pending') return fail(400, 'This review was already submitted', path)
+    if (review.status !== 'pending') return fail(400, 'This review has already been submitted. Ask HR to reopen it if a score needs changing.', path)
     const plan = plans.find((entry) => entry.plan_id === review.plan_id)
     if (!plan || plan.status !== 'active') return fail(400, 'The evaluation plan is not active', path)
     const today = todayIso()
@@ -803,13 +822,12 @@ export const handlers = [
     const id = Number(params.id)
     const review = reviews.find((entry) => entry.review_id === id)
     if (!review) return reviewNotFound(id)
-    if (review.status !== 'submitted') return fail(400, 'Only submitted reviews can be reopened', pathOf(request))
+    if (review.status !== 'submitted') return fail(400, 'This review has not been submitted, so there is nothing to reopen', pathOf(request))
     review.status = 'pending'
     review.submitted_at = null
     review.total_score = null
     review.final_percentage = null
-    review.comment = null
-    review.scores = []
+    review.reviewed_by = null
     return ok(toReview(review))
   }),
 ]

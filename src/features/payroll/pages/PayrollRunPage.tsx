@@ -129,10 +129,7 @@ export function PayrollRunPage() {
       },
       {
         onSuccess: (result) => {
-          toast.success(
-            t('pr.run.done', { month: formatMonth(monthDate(month)), n: result.generated }),
-            result.skipped > 0 ? t('pr.run.skippedN', { n: result.skipped }) : undefined,
-          )
+          toast.success(t('pr.run.done', { month: formatMonth(monthDate(month)), n: result.length }))
           navigate(`/payroll/runs/${month}`)
         },
         onError: (error) => toast.error(t('pr.run.failed'), error instanceof Error ? error.message : undefined),

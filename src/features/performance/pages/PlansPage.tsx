@@ -9,7 +9,7 @@ import { usePlans } from '../hooks'
 import { dictionary } from '../i18n'
 import { usePerformanceLabels } from '../labels'
 import { usePlanScope, usePlanTransition } from '../planTools'
-import type { Plan } from '../types'
+import type { PlanSummary } from '../types'
 
 export function PlansPage() {
   const { t } = useI18n(dictionary)
@@ -21,7 +21,7 @@ export function PlansPage() {
   const query = usePlans()
   const rows = query.data?.data
 
-  const filters: FilterDef<Plan>[] = [
+  const filters: FilterDef<PlanSummary>[] = [
     {
       key: 'status',
       label: t('k.status'),
@@ -31,7 +31,7 @@ export function PlansPage() {
     },
   ]
 
-  const list = useList<Plan>({
+  const list = useList<PlanSummary>({
     query: { data: rows, isPending: query.isPending, isError: query.isError, refetch: query.refetch },
     search: (row) => row.plan_name,
     filters,
@@ -42,7 +42,7 @@ export function PlansPage() {
     initialSort: { key: 'period', dir: 'desc' },
   })
 
-  const actions: Column<Plan> = {
+  const actions: Column<PlanSummary> = {
     key: 'actions',
     header: t('k.actions'),
     mobile: 'hidden',
@@ -63,7 +63,7 @@ export function PlansPage() {
     ),
   }
 
-  const columns: Column<Plan>[] = [
+  const columns: Column<PlanSummary>[] = [
     {
       key: 'name',
       header: t('pf.plan.name'),

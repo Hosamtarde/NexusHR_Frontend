@@ -1,3 +1,5 @@
+import type { User } from '@/types/users'
+
 export const planStatuses = ['draft', 'active', 'closed'] as const
 export const reviewStatuses = ['pending', 'submitted'] as const
 
@@ -28,13 +30,14 @@ export interface PlanCriterion {
   criteria_id: number
   plan_id: number
   category_id: number
+  category: Category
   criteria_text: string
   weight: number
   max_score: number
   display_order: number
 }
 
-export interface Plan {
+export interface PlanSummary {
   plan_id: number
   plan_name: string
   description: string | null
@@ -45,40 +48,56 @@ export interface Plan {
   submission_start: string
   submission_end: string
   plan_status: PlanStatus
-  criteria: PlanCriterion[]
   created_at: string
 }
 
-export type ReviewPlan = Pick<
-  Plan,
-  'plan_id' | 'plan_name' | 'submission_start' | 'submission_end' | 'plan_status' | 'criteria'
->
+export interface Plan extends PlanSummary {
+  criteria: PlanCriterion[]
+}
 
 export interface ReviewScore {
   criteria_id: number
+  criterion: PlanCriterion
   score: number
   note: string | null
 }
 
-export interface Review {
+export interface ReviewSummary {
   review_id: number
   plan_id: number
   reviewed_user_id: number
+  reviewedUser?: User
   reviewed_by: number | null
+  reviewer?: User | null
   review_status: ReviewStatus
   total_score: number | null
   final_percentage: number | null
   reviewer_comment: string | null
   submitted_at: string | null
-  scores: ReviewScore[]
-  plan: ReviewPlan
+  plan: PlanSummary
   created_at: string
 }
+
+export interface Review extends ReviewSummary {
+  scores: ReviewScore[]
+}
+
+export type CriterionRecord = Omit<PlanCriterion, 'weight'> & { weight: string | number }
+
+export type PlanRecord = Omit<Plan, 'criteria'> & { criteria: CriterionRecord[] }
+
+export type ScoreRecord = Omit<ReviewScore, 'criterion'> & { criterion: CriterionRecord }
+
+export type ReviewSummaryRecord = Omit<ReviewSummary, 'total_score' | 'final_percentage'> & {
+  total_score: string | null
+  final_percentage: string | null
+}
+
+export type ReviewRecord = ReviewSummaryRecord & { scores: ScoreRecord[] }
 
 export interface CategoryBody {
   category_name: string
   description?: string
-  is_active?: boolean
 }
 
 export interface CriterionBody {
@@ -114,7 +133,6 @@ export interface SubmitReviewBody {
 export interface CategoryForm {
   name: string
   description: string
-  active: boolean
 }
 
 export type CategoryFormErrors = Partial<Record<'name' | 'description', string>>

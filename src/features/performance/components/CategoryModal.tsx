@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Field, Input, Modal, Switch, Textarea, useToast } from '@/components/ui'
+import { Button, Field, Input, Modal, Textarea, useToast } from '@/components/ui'
 import { useI18n } from '@/i18n'
 import { useCreateCategory, useUpdateCategory } from '../hooks'
 import { dictionary } from '../i18n'
@@ -25,7 +25,6 @@ export function CategoryModal({ category, onClose }: CategoryModalProps) {
   const [form, setForm] = useState<CategoryForm>(() => ({
     name: category?.category_name ?? '',
     description: category?.description ?? '',
-    active: category?.is_active ?? true,
   }))
   const set = (patch: Partial<CategoryForm>) => setForm((current) => ({ ...current, ...patch }))
 
@@ -50,13 +49,13 @@ export function CategoryModal({ category, onClose }: CategoryModalProps) {
     const description = form.description.trim()
     if (category) {
       update.mutate(
-        { id: category.category_id, body: { category_name: name, description, is_active: form.active } },
+        { id: category.category_id, body: { category_name: name, description } },
         done(t('pf.cat.saved')),
       )
       return
     }
     create.mutate(
-      { category_name: name, ...(description ? { description } : {}), is_active: form.active },
+      { category_name: name, ...(description ? { description } : {}) },
       done(t('pf.cat.created')),
     )
   }
@@ -84,7 +83,6 @@ export function CategoryModal({ category, onClose }: CategoryModalProps) {
         <Field label={t('pf.cat.description')} optional error={touched ? errors.description : undefined}>
           <Textarea rows={3} value={form.description} onChange={(event) => set({ description: event.target.value })} />
         </Field>
-        <Switch checked={form.active} onChange={(active) => set({ active })} label={t('pf.cat.active')} />
       </div>
     </Modal>
   )

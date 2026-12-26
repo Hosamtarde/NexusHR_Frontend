@@ -27,9 +27,9 @@ export function PayrollRunDetailPage() {
 
   const list = useList<Payslip>({
     query: { data: rows, isPending: query.isPending, isError: query.isError, refetch: query.refetch },
-    search: (row) => people.nameOf(row.user_id),
+    search: (row) => people.nameOf(row.user_id, row.user),
     sorters: {
-      name: (a, b) => people.nameOf(a.user_id).localeCompare(people.nameOf(b.user_id)),
+      name: (a, b) => people.nameOf(a.user_id, a.user).localeCompare(people.nameOf(b.user_id, b.user)),
       net: (a, b) => a.net_salary - b.net_salary,
     },
     initialSort: { key: 'name', dir: 'asc' },
@@ -59,7 +59,7 @@ export function PayrollRunDetailPage() {
         ) : (
           <PersonCell
             userId={row.user_id}
-            name={people.nameOf(row.user_id) || `#${row.user_id}`}
+            name={people.nameOf(row.user_id, row.user) || `#${row.user_id}`}
             subtitle={people.positionOf(row.user_id) ?? undefined}
             size="sm"
           />
@@ -89,7 +89,7 @@ export function PayrollRunDetailPage() {
         columns={columns}
         rowKey={(row) => row.payroll_id}
         rowHref={(row) => `/payroll/payslips/${row.payroll_id}`}
-        rowLabel={(row) => people.nameOf(row.user_id) || `#${row.user_id}`}
+        rowLabel={(row) => people.nameOf(row.user_id, row.user) || `#${row.user_id}`}
         caption={t('pr.detail.caption')}
         searchPlaceholder={t('pr.detail.search')}
         noun="payslip"
