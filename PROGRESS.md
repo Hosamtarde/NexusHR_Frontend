@@ -1,7 +1,7 @@
 # NexusHR Frontend — الحالة
 
-## الوضع الآن (آخر تحديث: 2026-12-24)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks، و3.1 recruitment، و3.2 performance و3.3 payroll
+## الوضع الآن (آخر تحديث: 2026-12-26)
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks، و3.1 recruitment، و3.2 performance، و3.3 payroll، وتنظيف المشروع، ودمج الباك الحقيقي للميزات المنتهية (التفاصيل بعمود "دمج الباك")
 - 🔄 حسام: —
 - 🔄 بهاء: —
 - ⏭️ التالي: بهاء 3.4 reports
@@ -20,35 +20,33 @@
 | 0.0 | chore/project-setup | حسام | ✅ | 2026-11-27 | — |
 | 0.1 | chore/avatar-helper | بهاء | ✅ | 2026-11-29 | — |
 | 0.2 | feat/ui-kit | بهاء | ✅ | 2026-12-01 | — |
-| 0.3 | feat/core-api-auth | حسام | ✅ | 2026-11-27 | ⬜ |
+| 0.3 | feat/core-api-auth | حسام | ✅ | 2026-11-27 | ⚠️ جلسة المحادثة `chat` لم تُفحص (تحتاج Rocket.Chat) |
 | 0.4 | feat/app-shell | حسام | ✅ | 2026-12-01 | — |
-| 0.5 | feat/shared-components | حسام | ✅ | 2026-12-01 | ⬜ |
-| 1.1 | feat/auth-login | بهاء | ✅ | 2026-12-06 | ⬜ |
-| 1.2 | feat/account | بهاء | ✅ | 2026-12-07 | ⬜ |
-| 1.3 | feat/notifications | بهاء | ✅ | 2026-12-07 | ⬜ |
-| 1.4 | feat/employees | بهاء | ✅ | 2026-12-17 | ⬜ |
-| 1.5 | feat/departments | بهاء | ✅ | 2026-12-17 | ⬜ |
-| 2.1 | feat/requests | بهاء | ✅ | 2026-12-08 | ⬜ |
-| 2.2 | feat/leave | بهاء | ✅ | 2026-12-17 | ⬜ |
-| 2.3 | feat/admin | بهاء | ✅ | 2026-12-19 | ⬜ |
-| 2.4 | feat/org-chart | بهاء | ✅ | 2026-12-20 | ⬜ |
-| 2.5 | feat/attendance | بهاء | ✅ | 2026-12-22 | ⬜ |
-| 2.6 | feat/tasks | بهاء | ✅ | 2026-12-22 | ⬜ |
-| 3.1 | feat/recruitment | بهاء | ✅ | 2026-12-24 | ⬜ |
-| 3.2 | feat/performance | بهاء | ✅ | 2026-12-24 | ⬜ |
-| 3.3 | feat/payroll | بهاء | ✅ | 2026-12-24 | ⬜ |
+| 0.5 | feat/shared-components | حسام | ✅ | 2026-12-01 | ✅ |
+| 1.1 | feat/auth-login | بهاء | ✅ | 2026-12-06 | ✅ |
+| 1.2 | feat/account | بهاء | ✅ | 2026-12-07 | ✅ |
+| 1.3 | feat/notifications | بهاء | ✅ | 2026-12-07 | ✅ |
+| 1.4 | feat/employees | بهاء | ✅ | 2026-12-17 | ✅ |
+| 1.5 | feat/departments | بهاء | ✅ | 2026-12-17 | ✅ |
+| 2.1 | feat/requests | بهاء | ✅ | 2026-12-08 | ✅ |
+| 2.2 | feat/leave | بهاء | ✅ | 2026-12-17 | ⚠️ حذف نوع إجازة مستخدم بيرجّع 500 من الباك |
+| 2.3 | feat/admin | بهاء | ✅ | 2026-12-19 | ✅ |
+| 2.4 | feat/org-chart | بهاء | ✅ | 2026-12-20 | ✅ |
+| 2.5 | feat/attendance | بهاء | ✅ | 2026-12-22 | ✅ |
+| 2.6 | feat/tasks | بهاء | ✅ | 2026-12-22 | ⚠️ الباك ما بيرجّع المكلّفين ولا نسبة الإنجاز |
+| 3.1 | feat/recruitment | بهاء | ✅ | 2026-12-24 | ✅ |
+| 3.2 | feat/performance | بهاء | ✅ | 2026-12-24 | ⚠️ الفئات المعطّلة ما بتنعرض، الباك بيرفض `includeInactive` |
+| 3.3 | feat/payroll | بهاء | ✅ | 2026-12-24 | ✅ |
 | 3.4 | feat/reports | بهاء | ⬜ | | ⬜ |
 | 4.1 | feat/dashboard | بهاء | ⬜ | | ⬜ |
 | 4.2 | feat/messages | بهاء | ⬜ | | ⬜ (يحتاج Rocket.Chat) |
 | 4.3 | feat/landing | بهاء | ⬜ | | — |
-| 4.4 | feat/nexa-bot | بهاء | ⬜ | | لا يوجد باك |
-| 4.5 | feat/skills | بهاء | ⬜ | | لا يوجد باك |
-| 4.6 | feat/smart-assign | بهاء | ⬜ | | لا يوجد باك |
+| 4.4 | feat/chatbot | بهاء | ⬜ | | واجهة فقط، لا يوجد باك |
 
 ## ملاحظات للثاني
 سطر لكل ملاحظة: التاريخ — البرانش — الملاحظة.
 
-- 2026-11-27 — chore/project-setup — كل ميزة بتتسجّل من `index.ts` تبعها بس (routes, access, nav, dictionary, planned) والـ mocks من `mocks.ts`، بدون لمس ملفات مشتركة. التفاصيل بقسم "بنية المشروع" بـ CLAUDE.md.
+- 2026-11-27 — chore/project-setup — كل ميزة بتتسجّل من `index.ts` تبعها بس (routes, access, nav, dictionary) والـ mocks من `mocks.ts`، بدون لمس ملفات مشتركة. التفاصيل بقسم "بنية المشروع" بـ CLAUDE.md.
 - 2026-11-27 — chore/project-setup — `openapi.json` ما فيه أشكال الردود (DTOs الطلبات بس)، فـ `gen:types` بيعطي أنواع الطلبات بس. أنواع الردود بتنكتب بالميزة من `API_MAP.md`.
 - 2026-11-27 — chore/project-setup — MSW نسخة 3: `onUnhandledRequest` صار اسمه `onUnhandledFrame`. `gen:types` بيشغّل `openapi-typescript` عبر npx لأنه بيحتاج TypeScript 5 والمشروع على 7.
 - 2026-11-27 — chore/project-setup — `components/ui` فاضي لـ `feat/ui-kit`. الصفحة المؤقتة و404 بـ `src/app/SetupPages.tsx` بيتبدّلوا بـ `feat/core-api-auth`.
@@ -89,7 +87,7 @@
 - 2026-12-07 — feat/account — `/account/profile` و`/account/password` مسجّلين بـ `nav` مع `sidebar: false` (بيفتحوا من `AccountMenu`)، وصلاحيتهم `/account/*` لكل الأدوار الثلاثة. ما استعملت `parent` ولا `tabs` لأن ما كان واضح كيف الـ breadcrumb بيقرأ `parent`؛ لو بدكم breadcrumb "الحساب > الملف الشخصي" عدّلوها بـ `index.ts` الميزة.
 - 2026-12-07 — feat/account — تخمين من `API_MAP.md` (ما بيحدد الردود): `PUT /users/me` بيرجّع `User`، و`PATCH /users/me/password` ما بنعتمد على ردّه. بعد الحفظ بنعمل invalidate لـ `['auth', 'me']` و`['employees']` فالشريط والبطاقة بيتحدّثوا بدون ما نعتمد على شكل الرد. الاسمين بيتبعتوا دايماً، والهاتف والصورة بس لما يتغيّروا (الصورة 1-255 فما بتتبعت فاضية).
 - 2026-12-07 — feat/account — تخمين: كلمة المرور الحالية الغلط بالـ mock بترجّع 400 `Current password is incorrect`، والصفحة بتعرض "غير صحيحة" لو الرد 400 أو 401 ورسالته فيها "current password"، وغير هيك بتعرض رسائل الباك. لو الباك الحقيقي بيرجّع 401، الـ interceptor بـ `http.ts` بيحاول refresh قبلها، ولازم يتأكد وقت دمج الباك.
-- 2026-12-07 — feat/account — صفحة الملف: المسمى والقسم والمدير من `useEmployeeCard` (بتختفي لو البطاقة ما إجت). تاريخ التعيين ونوع التوظيف مش معروضين (مش بالبطاقة)، ولوحة "مهاراتي" ما انبنت (بتنضاف مع 4.5 feat/skills). ورسالة نجاح تغيير كلمة المرور بدون "سُجّل خروجك من الأجهزة الأخرى" لأن الباك مش مثبت إنه بيعمله.
+- 2026-12-07 — feat/account — صفحة الملف: المسمى والقسم والمدير من `useEmployeeCard` (بتختفي لو البطاقة ما إجت). تاريخ التعيين ونوع التوظيف مش معروضين (مش بالبطاقة). ورسالة نجاح تغيير كلمة المرور بدون "سُجّل خروجك من الأجهزة الأخرى" لأن الباك مش مثبت إنه بيعمله.
 - 2026-12-07 — feat/account — الـ mocks (`features/account/mocks.ts`) بتعدّل `mockAccounts` و`mockPeople` بالذاكرة، فالاسم والصورة والكلمة الجديدة بتظهر بالبطاقة وصفحة الدخول، وبترجع لأصلها بإعادة تحميل الصفحة.
 - 2026-12-07 — feat/notifications — الجرس (`NotificationBell`) مسجّل بـ `topbar: [...]` من `index.ts` بدون لمس ملفات الشريط، و`/notifications` بـ `nav` مع `sidebar: false` وصلاحيته للأدوار الثلاثة. الجرس بيستورد `TileButton` من `@/components/layout/TopbarParts` مباشرة (مش من `index`) لتجنّب استيراد دائري عبر `AppShell`.
 - 2026-12-07 — feat/notifications — تخمين من `API_MAP.md` (ما بيحدد الردود): `GET /notifications/count` بيرجّع `{ count }`، والقائمة `Paginated<AppNotification>`، وردود `PATCH` و`DELETE` ما بنعتمد عليها (بنعمل invalidate لـ `['notifications']`). لازم يتأكدوا وقت دمج الباك.
@@ -102,10 +100,10 @@
 - 2026-12-08 — feat/requests — لـ 2.2 (`feat/leave`): أنواع الإجازات والأرصدة موجودة هلأ جوّا `features/requests` (`useLeaveTypes` و`useMyBalances` بـ `hooks.ts`، ومعالجات `GET /leave-types` و`GET /leave-balances/me` وبيانات الأرصدة بـ `mocks.ts`، ومفاتيح `leaveTypesKey` و`leaveBalancesKey`). لما تبنوا 2.2 انقلوها لـ `features/leave` ووسّعوها (CRUD الأنواع، أرصدة الكل) وخلّوا `requests` يستورد منها. الـ mock بيزيد `used_days` عند اعتماد إجازة مدفوعة.
 - 2026-12-08 — feat/requests — `hooks.ts` بعد أي إنشاء أو مراجعة أو حذف بيعمل invalidate لـ `['requests']` و`['leave-balances']` و`['notifications']`، والـ mocks ما بتولّد إشعارات بين الميزات. روابط اسم الموظف بصفحة التفاصيل (`/employees/:id` للـ HR و`/org-chart/:id` لغيره) متل الـ prototype، وبتفتح 404 لحد ما 1.4 و2.4 يتدمجوا. مفاتيح `req.days` و`req.loanSummary` و`repay.pending` و`repay.paid` مضافة بـ `features/requests/i18n.ts` لأنها مش بالقاموس المشترك، وألوان الحالات (معلّق أصفر، معتمد أخضر، مرفوض أحمر) تخمين.
 - 2026-12-17 — feat/employees — بهاء استلم كل البرانشات المتبقية (حسام ما عاد ينفّذ)، فعمود المنفّذ اتغيّر لـ بهاء لكل الصفوف غير المنتهية.
-- 2026-12-17 — feat/employees — المسارات: `/employees` و`/employees/new` و`/employees/import` و`/employees/:id` و`/employees/:id/edit`، كلها `hr_admin` فقط بقواعد صريحة (متطلب بطاقة الموظف من 0.5). عنصر قائمة واحد `employees` (أيقونة `Users`، `group: 'general'` تخمين، `paths: ['/employees']`) بدون تابات. تابات الأقسام والهيكل والمهارات بتنضاف من 1.5 و2.4 و4.5 بتعديل `features/employees/index.ts` (وبيضيف `/org-chart` لـ `paths` مع 2.4). ما سجّلت `commands` لأنه ما في مفتاح ترجمة مشترك لإضافة موظف.
+- 2026-12-17 — feat/employees — المسارات: `/employees` و`/employees/new` و`/employees/import` و`/employees/:id` و`/employees/:id/edit`، كلها `hr_admin` فقط بقواعد صريحة (متطلب بطاقة الموظف من 0.5). عنصر قائمة واحد `employees` (أيقونة `Users`، `group: 'general'` تخمين، `paths: ['/employees']`) بدون تابات. تابات الأقسام والهيكل بتنضاف من 1.5 و2.4 بتعديل `features/employees/index.ts` (وبيضيف `/org-chart` لـ `paths` مع 2.4). ما سجّلت `commands` لأنه ما في مفتاح ترجمة مشترك لإضافة موظف.
 - 2026-12-17 — feat/employees — تخمين من `API_MAP.md` (ما بيحدد الردود): `GET /employees` بيرجّع `Paginated<ملف الموظف + user>` وحقول `user`: `user_id` `first_name` `last_name` `email` `role` `phone_number` `profile_image` `status` `created_at`؛ و`GET /employees/:id` و`POST` و`PUT` بيرجّعوا نفس الشكل؛ و`GET /departments` مصفوفة `Department[]` عادية (مش مرقّمة)؛ و`DELETE` ما بنعتمد على ردّه. نصوص أخطاء الـ mock تخمين: `Employee with ID {id} not found` و`Email already exists` (409) و`You cannot remove your own account` ورسائل DTO بالـ 400. لازم يتأكدوا وقت دمج الباك.
 - 2026-12-17 — feat/employees — تعيين كلمة مرور من HR: `PATCH /users/:id/password` (body: `new_password` 8 أحرف على الأقل) مخطّط بالباك وما انبنى لسا، فهو mock فقط. الواجهة بتولّد كلمة مؤقتة عشوائية (12 حرف) محلياً وبتعرضها مرة وحدة مع زر نسخ. لما الباك يتبنى لازم يتأكدوا إذا بيولّدها بنفسه أو بيقبلها من الواجهة.
-- 2026-12-17 — feat/employees — فروق عن الـ prototype: صفحة الموظف فيها قسم "المعلومات" والمرؤوسين بس (تبويبات الحضور والإجازات والرواتب والأداء والمهارات بتنضاف بـ 2.5 و2.2 و3.3 و3.2 و4.5 بتعديل `EmployeeDetailPage.tsx`)؛ المدير والمرؤوسين محسوبين من أول 100 موظف (`GET /employees?limit=100`)؛ القائمة `usePagedList` فالبحث والفلاتر والترتيب على الصفحة المحمّلة بس؛ ما في مدير عند الإنشاء أو الاستيراد (`POST /employees` ما بيقبل `reports_to`، بيتحدد من 2.4)؛ ما في إعادة تفعيل (الحذف ناعم) فالنص "حذف الموظف" حسب i18n2 بالبروتوتايب؛ البريد للقراءة فقط عند التعديل؛ حقل كلمة المرور المؤقتة عند الإنشاء نص ظاهر مش مخفي.
+- 2026-12-17 — feat/employees — فروق عن الـ prototype: صفحة الموظف فيها قسم "المعلومات" والمرؤوسين بس (تبويبات الحضور والإجازات والرواتب والأداء بتنضاف بـ 2.5 و2.2 و3.3 و3.2 بتعديل `EmployeeDetailPage.tsx`)؛ المدير والمرؤوسين محسوبين من أول 100 موظف (`GET /employees?limit=100`)؛ القائمة `usePagedList` فالبحث والفلاتر والترتيب على الصفحة المحمّلة بس؛ ما في مدير عند الإنشاء أو الاستيراد (`POST /employees` ما بيقبل `reports_to`، بيتحدد من 2.4)؛ ما في إعادة تفعيل (الحذف ناعم) فالنص "حذف الموظف" حسب i18n2 بالبروتوتايب؛ البريد للقراءة فقط عند التعديل؛ حقل كلمة المرور المؤقتة عند الإنشاء نص ظاهر مش مخفي.
 - 2026-12-17 — feat/employees — الاستيراد: صف صف عبر `POST /employees` الحقيقي مع كلمة مؤقتة عشوائية لكل صف، وتصدير `email,temporary_password` مرة وحدة (الملفات بتبدأ بـ BOM لـ Excel). القسم بيتطابق بالاسم الحرفي من `GET /departments`، وتكرار البريد بيتفحص مقابل أول 100 موظف وداخل الملف، والـ 409 من السيرفر هو الحَكَم النهائي.
 - 2026-12-17 — feat/employees — الـ mocks (`features/employees/mocks.ts`) بتعدّل `mockPeople` بالذاكرة (إنشاء وتعديل وحذف ناعم `status=false`) وبترجع لأصلها بإعادة تحميل الصفحة؛ الموظف الجديد ما بينضاف لـ `mockAccounts` فما بيقدر يسجّل دخول؛ الإنشاء بيطلب قسم لأن `MockPerson.department_id` رقم إجباري (الباك بيعتبره اختياري). كل الطفرات بتعمل invalidate لـ `['employees']`.
 - 2026-12-17 — feat/employees — لـ 1.5 (`feat/departments`): `Department` و`useDepartments` و`employeesApi.departments` ومعالج `GET /departments` الصغير موجودين هلأ جوّا `features/employees`. لما تبنوا 1.5 انقلوها لـ `features/departments` ووسّعوها (CRUD) وخلّوا `employees` يستورد منها. روابط `/org-chart/:id` من القائمة بتفتح 404 لحد ما 2.4 يتدمج.
@@ -142,7 +140,7 @@
 2026-12-22 — feat/tasks — تخمين من `API_MAP.md` (ما بيحدد الردود): المهمة بترجع معها `assignments: [{ user_id, task_id, assigned_at, completion_percentage }]` والتقدم الكلي متوسطها بالواجهة، و`GET /tasks` بيرجّع `Paginated<Task>`، و`PUT /tasks/:id` و`PUT /tasks/:id/status` و`PUT /tasks/:id/completion` بيرجّعوا `Task`، وجسم الحالة `{ status }` وجسم الإنجاز `{ completion_percentage }` (`UpdateCompletionDto` بالـ `api.d.ts` ما فيه حقول)، و`DELETE` ما بنعتمد على ردّه. نصوص أخطاء الـ mock تخمين: `Task with ID {id} not found` و`You are not assigned to this task` ورسائل DTO بالـ 400. لازم يتأكدوا وقت دمج الباك.
 2026-12-22 — feat/tasks — القوائم: `GET /tasks?limit=100` مرة وحدة والبحث (بالعنوان) والفلاتر (الحالة والأولوية والمنشئ) والترقيم بالواجهة، والترتيب بالموعد النهائي. أسماء المكلّفين والمنشئ من `GET /org-chart/list?limit=100`، فمن بره أول 100 بيطلع بدون اسم. الأولوية بمفاتيح `ts.priority.*` محلية بـ `features/tasks/i18n.ts`، وحالات المهام من القاموس المشترك (`tstatus.*`).
 2026-12-22 — feat/tasks — الصلاحيات بالواجهة: حق الإدارة (تغيير الحالة والتعديل والحذف) محسوب عندنا: HR، أو المنشئ، أو مدير عنده مكلّف بفريقه (الفريق من `reports_to` بأول 100 صف)، والباك هو الحَكَم الأخير. منتقي المكلّفين: HR كل الموظفين، والمدير نفسه وفريقه (غير مفروض بالـ mock). التعديل ما بيغيّر المكلّفين (حسب `API_MAP.md`). الموظف المكلّف بيحدّث إنجازه بالشريط (خطوة 5) حتى لو المهمة مكتملة أو ملغاة لأن الباك ما بيمنع. تأكيد قبل الإكمال والإلغاء وإعادة الفتح.
-2026-12-22 — feat/tasks — فروق عن الـ prototype: ما في "ناقش" (4.2) ولا "تراجع" بتغيير الحالة (الباك ما فيه) ولا المهارات المطلوبة ولا لوحة الترشيح الذكي ولا `/tasks/smart` (4.5 و4.6)؛ وصف المهمة اختياري عند التعديل (بالبروتوتايب مطلوب) لأن الإنشاء بيقبله اختياري؛ العنوان حتى 150 حرف؛ بدون كتلة الإشعار "وصل إشعار للمكلّفين" من الـ mock لأن الباك هو اللي بيرسله.
+2026-12-22 — feat/tasks — فروق عن الـ prototype: ما في "ناقش" (4.2) ولا "تراجع" بتغيير الحالة (الباك ما فيه)؛ وصف المهمة اختياري عند التعديل (بالبروتوتايب مطلوب) لأن الإنشاء بيقبله اختياري؛ العنوان حتى 150 حرف؛ بدون كتلة الإشعار "وصل إشعار للمكلّفين" من الـ mock لأن الباك هو اللي بيرسله.
 2026-12-22 — feat/tasks — الـ mocks (`features/tasks/mocks.ts`): مهام البروتوتايب الـ 14 كـ seed مع إزاحة تواريخها بالنسبة لتاريخ اليوم الحقيقي (فبعضها بيطلع متأخر وبعضها قريب)، والنص عربي أو إنجليزي حسب `getLang()` وقت الطلب (المهام الجديدة بلغة وحدة)، وإنشاء وتعديل وحذف وحالة وإنجاز بالذاكرة وبترجع لأصلها بإعادة تحميل الصفحة. المدير بيشوف المهام اللي أنشأها أو اللي فيها مكلّف من فريقه (أو هو)، والموظف مهامه بس، والـ HR الكل. الميزات الثانية ما بتكتب إشعارات أو سجل نشاط من الـ mock.
 2026-12-22 — feat/tasks — ما انعمل بـ 2.6 (خارج نطاق الميزة، بدّه تعديل ميزات ثانية): أعمدة المهام المفتوحة والحضور والطلبات المعلّقة بصفحة الفريق (`em.team.*` بـ `features/org-chart`)، وتبويب المهام بصفحة الموظف (`EmployeeDetailPage.tsx` بـ `features/employees`).
 - 2026-12-24 — feat/recruitment — المسارات: `/careers` عامة بـ `publicRoutes` بدون حارس (برّا الـ shell وبدون تسجيل دخول)، و`/recruitment` و`/recruitment/interviews` و`/recruitment/:id` و`/recruitment/:id/schedule` للـ HR فقط بقواعد صريحة. عنصر قائمة واحد `recruitment` ("التوظيف"، أيقونة `UserCog`، `group: 'work'` تخمين) بتبويبي الطلبات والمقابلات.
@@ -164,3 +162,13 @@
 - 2026-12-24 — feat/payroll — زر تنزيل PDF للقسيمة انشال: ما في route للقسيمة بالباك (`/reports/payroll?format=pdf` تقرير ثاني من 3.4). بيرجع لما الباك يضيف route.
 - 2026-12-24 — feat/payroll — الأسماء والمناصب والأقسام من `GET /org-chart/list?limit=100` (حد الباك 100)، والموظف اللي برا أول 100 بيظهر `#رقم`. الموظف والمدير بيفتحوا القسيمة من بيانات `GET /payroll/me` والـ HR من `GET /payroll/:id`.
 - 2026-12-24 — feat/payroll — تخمينات الـ mock: ردود القوائم Paginated، و`GET /payroll/me` و`/payroll/employee/:id` بيرجعوا 404 لما ما في قسائم (الـ api بيحوّلها لقائمة فاضية)، رسائل الأخطاء (409 للقسيمة المكررة، 404، 400) بأسلوب الباك، الاستقطاع بالـ mock قسط 400 للموظف 5 بس، والـ mock ما بيكتب إشعارات ولا سجل نشاط.
+- 2026-12-26 — دمج الباك — هذه الملاحظات مأخوذة من ردود الباك الفعلية، وبتحل محل التخمينات المكتوبة فوق لنفس الميزات.
+- 2026-12-26 — دمج الباك — account وnotifications: كلمة المرور الحالية الغلط بترجّع 401، ورقم الجوال لازم يطابق `^[0-9+\-\s]{7,20}$`، و`GET /notifications/count` بيرجّع `{ unread }`، وروابط الإشعارات بتتحوّل لمسارات الواجهة بـ `notifications/api.ts`.
+- 2026-12-26 — دمج الباك — departments وemployees: `GET /departments` مرقّمة، و`basic_salary` نص عشري بيتحوّل لرقم بـ `api.ts`، و`POST /employees` ما بيرجّع `user`.
+- 2026-12-26 — دمج الباك — org-chart: الباك بيرجّع camelCase (`userId` `fullName` `departmentName`) والتحويل بـ `org-chart/api.ts`.
+- 2026-12-26 — دمج الباك — requests وleave: `loan_amount` نص عشري بيتحوّل لرقم بـ `api.ts`، وردود الإنشاء والمراجعة بدون `user` و`reviewer`، والأرصدة معها `type_name` و`available_days`، و`calculate` بيرجّع `{ year, created, updated, skippedManual, skippedNotHired }`.
+- 2026-12-26 — دمج الباك — attendance: الموظف مسموح له سجله بـ `GET /attendance/employee/<رقمه>`، فصفحته بتعرض السجل وحالة اليوم منه.
+- 2026-12-26 — دمج الباك — tasks: الوصف إجباري. `assignments` اختياري بالنوع، والأعمدة واللوحات تبعه بتظهر لما يرجّعه الباك. "مهامي" للمدير والـ HR بتعرض توضيحًا لأن المكلّفين غير معروفين.
+- 2026-12-26 — دمج الباك — payroll: المبالغ نصوص عشرية بتتحوّل لأرقام بـ `api.ts`، و`POST /payroll/generate` بيرجّع قسيمة أو مصفوفة قسائم.
+- 2026-12-26 — دمج الباك — performance: قائمة الخطط بدون `criteria`، ومعايير التعبئة من `GET /performance/plans/:id`، وحذف الفئة بيعطّلها، وإعادة فتح التقييم بتحافظ على الإجابات.
+- 2026-12-26 — دمج الباك — admin: القسم بسجل النشاط هو أول جزء من المسار، وتغيير دورك الشخصي مرفوض (400).

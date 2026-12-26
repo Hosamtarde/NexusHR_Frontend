@@ -5,7 +5,7 @@
 - الدمج مع الباك الحقيقي آخر شي، وحسام بس بيعمله.
 - فرع واحد دائم: `main` (محمي، PR فقط، وحسام وحده بيرفع عليه دغري). ما في `develop`.
 - المنفّذ الافتراضي لأي برانش بهاء. حسام بياخد أي برانش بعد ما يعلن بالديسكورد ويحط 🔄 باسمه بـ `PROGRESS.md`.
-- 26 برانش، 71 مسار، حوالي 60 واجهة، 5 مراحل. ما بننتقل لمرحلة جديدة إلا لما تندمج كل برانشات المرحلة الحالية.
+- 24 برانش، 67 مسار، حوالي 60 واجهة، 5 مراحل. ما بننتقل لمرحلة جديدة إلا لما تندمج كل برانشات المرحلة الحالية.
 - الحالة الحالية بـ `PROGRESS.md`.
 
 ## طريقة الشغل لبهاء
@@ -89,7 +89,7 @@
 | 2.3 | `feat/admin` | `/admin/users` `/admin/activity-logs` | `GET /employees`، `PATCH /users/:id/role`، `GET /activity-logs` |
 | 2.4 | `feat/org-chart` | `/org-chart` `/org-chart/me` `/org-chart/:userId` `/team` | `GET /org-chart`، `/org-chart/me`، `/org-chart/list`، `/org-chart/:userId`، `PUT /org-chart/:userId/manager` |
 | 2.5 | `feat/attendance` | `/attendance` `/attendance/employee/:id` | `POST /attendance/check-in`، `/attendance/check-out`، `GET /attendance`، `GET /attendance/employee/:id` |
-| 2.6 | `feat/tasks` | `/tasks` `/tasks/mine` `/tasks/team` `/tasks/new` `/tasks/:id` | `GET`/`POST /tasks`، `GET`/`PUT`/`DELETE /tasks/:id`، `PUT /tasks/:id/status`، `PUT /tasks/:id/completion` (إسناد يدوي فقط، مكان فاضي للترشيح الذكي) |
+| 2.6 | `feat/tasks` | `/tasks` `/tasks/mine` `/tasks/team` `/tasks/new` `/tasks/:id` | `GET`/`POST /tasks`، `GET`/`PUT`/`DELETE /tasks/:id`، `PUT /tasks/:id/status`، `PUT /tasks/:id/completion` (إسناد يدوي فقط) |
 
 ### موجة 3
 | # | البرانش | المسارات | الـ endpoints |
@@ -105,15 +105,10 @@
 | 4.1 | `feat/dashboard` | `/` (HR وmanager وemployee) | `GET /reports/dashboard` + بيانات الطلبات والمهام والحضور |
 | 4.2 | `feat/messages` | `/messages` `/messages/:id` | Mock بالذاكرة مثل الـ prototype. الحقيقي: Rocket.Chat بتوكن `chat` من login |
 | 4.3 | `feat/landing` | `/` للزائر غير المسجّل | لا يوجد |
-| 4.4 | `feat/nexa-bot` ⚠️ | `/messages/nexa-<userId>` | لا يوجد باك، Mock فقط |
-| 4.5 | `feat/skills` ⚠️ | `/employees/skills` `/employees/skills/matrix` `/skills/me` | لا يوجد باك، Mock فقط |
-| 4.6 | `feat/smart-assign` ⚠️ | `/tasks/smart` + لوحة ترشيح داخل `/tasks/new` | لا يوجد باك، Mock فقط |
-
-⚠️ بتضل Mock ومخفية بـ `VITE_ENABLE_PLANNED=false` (شوف "قواعد الباك" بـ `CLAUDE.md`).
+| 4.4 | `feat/chatbot` | `/messages/chatbot-<userId>` | واجهة فقط، لا يوجد باك |
 
 ## الدمج مع الباك الحقيقي (حسام، آخر شي، بعد موجة 3 على الأقل)
 1. يشغّل الباك والدوكر زي ما هم، ويقارن الردود الحقيقية مع `types.ts` بكل ميزة. أي اختلاف بين الـ mock والباك بيتصلح بالفرونت، والباك ما بيتعدّل.
 2. `.env`: `VITE_USE_MOCK=false` و`VITE_API_URL=http://localhost:3000`.
 3. يمر على الميزات بترتيب الجدول، يجرّبها بالأدوار الثلاثة، ويعلّم ✅ بعمود "دمج الباك" بـ `PROGRESS.md`. أي اختلاف بينصلح ببرانش `fix/<ميزة>-integrate`.
 4. الرسائل: يشغّل Rocket.Chat بالدوكر ويربطها بتوكن `chat`.
-5. المهارات والتعيين الذكي وNexa بتضل Mock ومخفية.

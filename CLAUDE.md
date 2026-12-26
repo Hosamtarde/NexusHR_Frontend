@@ -40,14 +40,13 @@
 ## قواعد الباك
 - الباك ما بنلمسه ولا بنعدّل عليه ولا بنطلب تعديل.
 - أي فرق بين الـ mock والباك بنصلحه بالفرونت.
-- المهارات والتعيين الذكي وNexa بتضل Mock ومخفية بـ `VITE_ENABLE_PLANNED=false`.
+- `chatbot` واجهة فقط، لا يوجد باك.
 
 ## بنية المشروع (من `chore/project-setup`)
 - اسم مجلد الميزة = اسم البرانش بعد `feat/` (مثلاً `src/features/org-chart`). المجلدات موجودة من البداية، وكل واحد فيه `index.ts`.
-- `index.ts` بيعمل `export default defineFeature({ id, planned?, routes, publicRoutes, access, nav, dictionary })` من `@/app/feature`. التسجيل تلقائي عبر `import.meta.glob` بـ `src/app/registry.ts`، فما في داعي تعدّل أي ملف مشترك عشان تضيف مسار أو قائمة أو ترجمة أو mock.
+- `index.ts` بيعمل `export default defineFeature({ id, routes, publicRoutes, access, nav, dictionary })` من `@/app/feature`. التسجيل تلقائي عبر `import.meta.glob` بـ `src/app/registry.ts`، فما في داعي تعدّل أي ملف مشترك عشان تضيف مسار أو قائمة أو ترجمة أو mock.
   - `routes` داخل التطبيق (المسار نسبي بدون `/` بالأول، مثلاً `employees/:id`)، و`publicRoutes` للصفحات العامة (`/login` `/careers`). أول ميزة بتسجّل `/` بتلغي الصفحة المؤقتة.
   - `access`: صفوف `['/employees/:id', ['hr_admin']]`، وبيقرأها `canAccess` من `@/app/access`.
-  - `planned: true` بيخفي الميزة كلها إلا إذا `VITE_ENABLE_PLANNED=true`.
 - الترجمة: `export const dictionary = defineBi({ 'employees.title': ['الموظفون', 'Employees'] })` بـ `i18n.ts` الميزة، والـ `index.ts` بيستورده ويمرّره لـ `defineFeature`، وبالشاشات `const { t } = useI18n(dictionary)` (المفاتيح typed). مفاتيح الميزة بتبدأ باسمها. النصوص العامة (`act.*` `state.*` `k.*`) جاهزة بـ `@/i18n`.
 - الـ API: `http.get/post/put/patch/delete/blob` من `@/lib/http` بيرجّع `data` مباشرة (بيفك `{ success, data, timestamp }`)، والأخطاء `ApiError` فيها `status` و`messages`. الأنواع العامة `Role` `Paginated<T>` `PageParams` بـ `@/types/common`.
 - الـ Mock: `mocks.ts` بيعمل `export const handlers = [...]` بـ `http` من `msw`، مع `api('/path')` و`ok(data)` و`fail(status, message)` و`paginate(items, request)` من `@/mocks/utils`. بيتسجّل تلقائياً.
