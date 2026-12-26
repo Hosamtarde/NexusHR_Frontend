@@ -33,6 +33,43 @@ export interface OrgListRow {
   direct_reports: number
 }
 
+export interface OrgPersonRecord {
+  userId: number
+  fullName: string
+  role: Role
+  position: string | null
+  departmentName: string | null
+}
+
+export interface OrgNodeRecord extends OrgPersonRecord {
+  directReportsCount: number
+  children: OrgNodeRecord[]
+}
+
+export interface OrgAncestorRecord extends OrgPersonRecord {
+  depth: number
+}
+
+export interface OrgCircleRecord {
+  self: OrgPersonRecord
+  manager: OrgPersonRecord | null
+  peers: OrgPersonRecord[]
+  directReports: OrgPersonRecord[]
+  chain: OrgAncestorRecord[]
+}
+
+export interface OrgListRecord extends OrgPersonRecord {
+  managerId: number | null
+  managerName: string | null
+  directReportsCount: number
+}
+
+export interface ManagerChange {
+  userId: number
+  previousManagerId: number | null
+  managerId: number | null
+}
+
 export type OrgList = Paginated<OrgListRow>
 
 export interface OrgListQuery extends PageParams {

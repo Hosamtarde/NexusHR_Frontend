@@ -26,6 +26,12 @@ export interface Employee {
   user: EmployeeUser
 }
 
+export interface EmployeeRecord extends Omit<Employee, 'basic_salary'> {
+  basic_salary: string
+}
+
+export type CreatedEmployee = Omit<Employee, 'user'>
+
 export type EmployeesList = Paginated<Employee>
 
 export type EmployeesQuery = PageParams

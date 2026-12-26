@@ -2,7 +2,7 @@ import { http } from 'msw'
 import { findDepartment, findPerson, mockDepartments, mockPeople, type MockPerson } from '@/mocks/people'
 import { authenticate } from '@/mocks/session'
 import { api, fail, latency, ok, paginate } from '@/mocks/utils'
-import type { CreateEmployeeBody, Department, Employee, ResetPasswordBody, UpdateEmployeeBody } from './types'
+import type { CreatedEmployee, CreateEmployeeBody, Department, EmployeeRecord, ResetPasswordBody, UpdateEmployeeBody } from './types'
 
 const employmentTypes = ['full_time', 'part_time', 'contract']
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -10,7 +10,7 @@ const datePattern = /^\d{4}-\d{2}-\d{2}$/
 
 const phones = new Map<number, string>()
 
-function toEmployee(person: MockPerson): Employee {
+function toEmployee(person: MockPerson): EmployeeRecord {
   return {
     user_id: person.user_id,
     department_id: person.department_id,
@@ -18,7 +18,7 @@ function toEmployee(person: MockPerson): Employee {
     position: person.position,
     hire_date: person.hire_date,
     employment_type: person.employment_type,
-    basic_salary: person.basic_salary,
+    basic_salary: person.basic_salary.toFixed(2),
     user: {
       user_id: person.user_id,
       first_name: person.first_name,
@@ -31,6 +31,11 @@ function toEmployee(person: MockPerson): Employee {
       created_at: `${person.hire_date}T08:00:00.000Z`,
     },
   }
+}
+
+function toCreated(person: MockPerson): CreatedEmployee {
+  const { user: _user, ...record } = toEmployee(person)
+  return { ...record, basic_salary: person.basic_salary }
 }
 
 const toDepartment = (item: { department_id: number; department_name: string; manager_id: number }): Department => ({
@@ -63,7 +68,7 @@ function checkBody(body: Partial<CreateEmployeeBody>, creating: boolean): string
     errors.push('phone_number must be a string')
   }
   if (body.department_id !== undefined && !findDepartment(Number(body.department_id))) {
-    errors.push('department_id must reference an existing department')
+    errors.push(`Department #${body.department_id} does not exist`)
   }
   if (creating || body.hire_date !== undefined) {
     if (typeof body.hire_date !== 'string' || !datePattern.test(body.hire_date)) {
@@ -84,7 +89,7 @@ function checkBody(body: Partial<CreateEmployeeBody>, creating: boolean): string
 }
 
 const notFound = (request: Request, id: number) =>
-  fail(404, `Employee with ID ${id} not found`, new URL(request.url).pathname)
+  fail(404, `Employee #${id} not found`, new URL(request.url).pathname)
 
 export const handlers = [
   http.get(api('/employees'), async ({ request }) => {
@@ -115,7 +120,7 @@ export const handlers = [
     if (errors.length > 0) return fail(400, errors, new URL(request.url).pathname)
     const email = String(body.email).trim().toLowerCase()
     if (mockPeople.some((person) => person.email.toLowerCase() === email)) {
-      return fail(409, 'Email already exists', new URL(request.url).pathname)
+      return fail(409, 'A user with this email already exists', new URL(request.url).pathname)
     }
     const person: MockPerson = {
       user_id: Math.max(0, ...mockPeople.map((item) => item.user_id)) + 1,
@@ -135,7 +140,7 @@ export const handlers = [
     }
     mockPeople.push(person)
     if (body.phone_number?.trim()) phones.set(person.user_id, body.phone_number.trim())
-    return ok(toEmployee(person), 201)
+    return ok(toCreated(person), 201)
   }),
 
   http.put(api('/employees/:id'), async ({ request, params }) => {
@@ -173,7 +178,7 @@ export const handlers = [
       return fail(400, 'You cannot remove your own account', new URL(request.url).pathname)
     }
     person.status = false
-    return ok({ message: 'Employee removed' })
+    return ok(undefined)
   }),
 
   http.patch(api('/users/:id/password'), async ({ request, params }) => {
@@ -181,18 +186,18 @@ export const handlers = [
     const account = authenticate(request, ['hr_admin'])
     if (account instanceof Response) return account
     const id = Number(params.id)
-    if (!findPerson(id)) return fail(404, `User with ID ${id} not found`, new URL(request.url).pathname)
+    if (!findPerson(id)) return fail(404, `User #${id} not found`, new URL(request.url).pathname)
     const body = (await request.json()) as Partial<ResetPasswordBody>
     if (typeof body.new_password !== 'string' || body.new_password.length < 8) {
-      return fail(400, ['new_password must be longer than or equal to 8 characters'], new URL(request.url).pathname)
+      return fail(400, ['new_password must be at least 8 characters'], new URL(request.url).pathname)
     }
-    return ok({ message: 'Password updated' })
+    return ok({ message: 'Password updated successfully' })
   }),
 
   http.get(api('/departments'), async ({ request }) => {
     await latency()
     const account = authenticate(request)
     if (account instanceof Response) return account
-    return ok(mockDepartments.map(toDepartment))
+    return ok(paginate(mockDepartments.map(toDepartment), request))
   }),
 ]

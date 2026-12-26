@@ -1,7 +1,7 @@
 import { http } from 'msw'
 import { findDepartment, findPerson, mockDepartments, mockPeople, type MockDepartment } from '@/mocks/people'
 import { authenticate } from '@/mocks/session'
-import { api, fail, latency, ok } from '@/mocks/utils'
+import { api, fail, latency, ok, paginate } from '@/mocks/utils'
 import type { Department, DepartmentBody } from './types'
 
 const toDepartment = (item: MockDepartment): Department => ({
@@ -12,18 +12,18 @@ const toDepartment = (item: MockDepartment): Department => ({
 
 const pathOf = (request: Request) => new URL(request.url).pathname
 
-const notFound = (request: Request, id: number) => fail(404, `Department with ID ${id} not found`, pathOf(request))
+const notFound = (request: Request, id: number) => fail(404, `Department #${id} not found`, pathOf(request))
 
 function checkBody(body: Partial<DepartmentBody>): string[] {
   const errors: string[] = []
   if (typeof body.department_name !== 'string' || body.department_name.trim() === '') {
-    errors.push('department_name should not be empty')
+    errors.push('Department name is required')
   } else if (body.department_name.length > 100) {
     errors.push('department_name must be shorter than or equal to 100 characters')
   }
   if (body.manager_id !== undefined && body.manager_id !== null) {
     if (!Number.isInteger(body.manager_id) || !findPerson(body.manager_id)) {
-      errors.push('manager_id must reference an existing user')
+      errors.push(`User #${body.manager_id} does not exist`)
     }
   }
   return errors
@@ -34,7 +34,7 @@ export const handlers = [
     await latency()
     const account = authenticate(request)
     if (account instanceof Response) return account
-    return ok(mockDepartments.map(toDepartment))
+    return ok(paginate(mockDepartments.map(toDepartment), request))
   }),
 
   http.get(api('/departments/:id'), async ({ request, params }) => {
@@ -85,10 +85,11 @@ export const handlers = [
     const id = Number(params.id)
     const index = mockDepartments.findIndex((item) => item.department_id === id)
     if (index === -1) return notFound(request, id)
-    if (mockPeople.some((person) => person.department_id === id)) {
-      return fail(409, 'Department has employees', pathOf(request))
+    const members = mockPeople.filter((person) => person.department_id === id).length
+    if (members > 0) {
+      return fail(409, `Department #${id} still has ${members} employee(s). Move them to another department first.`, pathOf(request))
     }
     mockDepartments.splice(index, 1)
-    return ok({ message: 'Department deleted' })
+    return ok(undefined)
   }),
 ]

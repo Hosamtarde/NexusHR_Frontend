@@ -2,7 +2,15 @@ import { http } from 'msw'
 import { directReportsOf, findDepartment, findPerson, mockPeople, type MockPerson } from '@/mocks/people'
 import { authenticate } from '@/mocks/session'
 import { api, fail, latency, ok, paginate } from '@/mocks/utils'
-import { orgDepth, type ChangeManagerBody, type OrgCircle, type OrgListRow, type OrgNode, type OrgPerson } from './types'
+import {
+  orgDepth,
+  type ChangeManagerBody,
+  type ManagerChange,
+  type OrgCircleRecord,
+  type OrgListRecord,
+  type OrgNodeRecord,
+  type OrgPersonRecord,
+} from './types'
 
 const pathOf = (request: Request) => new URL(request.url).pathname
 
@@ -17,39 +25,35 @@ const findActive = (id: number) => {
   return person && person.status ? person : undefined
 }
 
-const toPerson = (person: MockPerson): OrgPerson => ({
-  user_id: person.user_id,
-  name: fullName(person),
+const toPerson = (person: MockPerson): OrgPersonRecord => ({
+  userId: person.user_id,
+  fullName: fullName(person),
   role: person.role,
   position: person.position,
-  department_name: departmentName(person),
+  departmentName: departmentName(person),
 })
 
-const toNode = (person: MockPerson, depth: number): OrgNode => ({
+const toNode = (person: MockPerson, depth: number): OrgNodeRecord => ({
   ...toPerson(person),
-  directReports: directReportsOf(person.user_id).length,
+  directReportsCount: directReportsOf(person.user_id).length,
   children: depth < orgDepth ? directReportsOf(person.user_id).map((kid) => toNode(kid, depth + 1)) : [],
 })
 
-const toRow = (person: MockPerson): OrgListRow => ({
-  user_id: person.user_id,
-  name: fullName(person),
-  role: person.role,
-  position: person.position,
-  department_name: departmentName(person),
-  reports_to: person.reports_to,
-  manager_name: person.reports_to === null ? null : (() => {
+const toRow = (person: MockPerson): OrgListRecord => ({
+  ...toPerson(person),
+  managerId: person.reports_to,
+  managerName: person.reports_to === null ? null : (() => {
     const manager = findPerson(person.reports_to)
     return manager ? fullName(manager) : null
   })(),
-  direct_reports: directReportsOf(person.user_id).length,
+  directReportsCount: directReportsOf(person.user_id).length,
 })
 
 const chainOf = (person: MockPerson) => {
   const chain: MockPerson[] = []
   let cursor = person.reports_to === null ? undefined : findActive(person.reports_to)
   while (cursor && cursor.user_id !== person.user_id && !chain.includes(cursor)) {
-    chain.unshift(cursor)
+    chain.push(cursor)
     cursor = cursor.reports_to === null ? undefined : findActive(cursor.reports_to)
   }
   return chain
@@ -73,16 +77,16 @@ export const handlers = [
     const account = authenticate(request)
     if (account instanceof Response) return account
     const person = findActive(account.user_id)
-    if (!person) return fail(404, `User with ID ${account.user_id} not found`, pathOf(request))
+    if (!person) return fail(404, 'Employee profile not found', pathOf(request))
     const manager = person.reports_to === null ? undefined : findActive(person.reports_to)
     const peers =
       person.reports_to === null ? [] : directReportsOf(person.reports_to).filter((item) => item.user_id !== person.user_id)
-    const circle: OrgCircle = {
+    const circle: OrgCircleRecord = {
       self: toPerson(person),
       manager: manager ? toPerson(manager) : null,
       peers: peers.map(toPerson),
       directReports: directReportsOf(person.user_id).map(toPerson),
-      chain: chainOf(person).map(toPerson),
+      chain: chainOf(person).map((item, index) => ({ ...toPerson(item), depth: index + 1 })),
     }
     return ok(circle)
   }),
@@ -117,7 +121,7 @@ export const handlers = [
     const account = authenticate(request)
     if (account instanceof Response) return account
     const root = activePeople().find((person) => person.reports_to === null)
-    if (!root) return fail(404, 'Org chart root not found', pathOf(request))
+    if (!root) return fail(404, 'The organisation chart has no root', pathOf(request))
     return ok(toNode(root, 0))
   }),
 
@@ -127,7 +131,7 @@ export const handlers = [
     if (account instanceof Response) return account
     const id = Number(params.userId)
     const person = findActive(id)
-    if (!person) return fail(404, `User with ID ${params.userId} not found`, pathOf(request))
+    if (!person) return fail(404, 'Employee profile not found', pathOf(request))
     return ok(toNode(person, 0))
   }),
 
@@ -137,7 +141,7 @@ export const handlers = [
     if (account instanceof Response) return account
     const id = Number(params.userId)
     const person = findActive(id)
-    if (!person) return fail(404, `User with ID ${params.userId} not found`, pathOf(request))
+    if (!person) return fail(404, 'Employee profile not found', pathOf(request))
     const body = (await request.json()) as Partial<ChangeManagerBody>
     const next = body.managerId
     if (next !== null && (typeof next !== 'number' || !Number.isInteger(next))) {
@@ -145,12 +149,13 @@ export const handlers = [
     }
     if (next === null) {
       const otherRoot = activePeople().some((item) => item.reports_to === null && item.user_id !== id)
-      if (otherRoot) return fail(400, 'Only one person can have no manager', pathOf(request))
+      if (otherRoot) return fail(400, 'The hierarchy already has a root', pathOf(request))
     } else {
-      if (!findActive(next)) return fail(404, `User with ID ${next} not found`, pathOf(request))
-      if (createsCycle(id, next)) return fail(400, 'This change would create a cycle in the org chart', pathOf(request))
+      if (!findActive(next)) return fail(400, 'The new manager has no employee profile', pathOf(request))
+      if (createsCycle(id, next)) return fail(400, 'This change would create a cycle in the hierarchy', pathOf(request))
     }
+    const change: ManagerChange = { userId: id, previousManagerId: person.reports_to, managerId: next }
     person.reports_to = next
-    return ok({ message: 'Manager updated' })
+    return ok(change)
   }),
 ]

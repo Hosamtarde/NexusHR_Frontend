@@ -13,7 +13,7 @@ export const handlers = [
     const id = Number(params.id)
     if (!Number.isInteger(id) || id <= 0) return fail(400, 'Validation failed (numeric string is expected)', path)
     const person = findPerson(id)
-    if (!person || !person.status) return fail(404, `Employee with ID ${id} not found`, path)
+    if (!person || !person.status) return fail(404, `Employee #${id} not found`, path)
     const manager = person.reports_to ? findPerson(person.reports_to) : undefined
     const card: EmployeeCard = {
       userId: person.user_id,
