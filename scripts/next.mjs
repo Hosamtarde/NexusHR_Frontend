@@ -175,8 +175,7 @@ const aliases = {
   'org-chart': ['employees'],
   departments: ['employees'],
   landing: ['auth'],
-  'nexa-bot': ['messages'],
-  'smart-assign': ['tasks'],
+  chatbot: ['messages'],
 }
 const protoDir = 'reference/ui-prototype/src/features'
 const protoNames = readdirSync(join(root, protoDir))

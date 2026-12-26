@@ -39,7 +39,6 @@ export interface NavCommand {
 
 export interface FeatureModule {
   id: string
-  planned?: boolean
   routes?: RouteObject[]
   publicRoutes?: RouteObject[]
   access?: readonly AccessRule[]

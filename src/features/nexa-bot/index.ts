@@ -5,7 +5,6 @@ export const dictionary = defineBi({})
 
 export default defineFeature({
   id: 'nexa-bot',
-  planned: true,
   routes: [],
   access: [],
   nav: [],

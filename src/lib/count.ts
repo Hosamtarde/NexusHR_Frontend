@@ -15,7 +15,6 @@ const nouns = {
   plan: { en: ['plan', 'plans'], ar: ['خطة', 'خطتان', 'خطط'] },
   category: { en: ['category', 'categories'], ar: ['فئة', 'فئتان', 'فئات'] },
   balance: { en: ['balance', 'balances'], ar: ['رصيد', 'رصيدان', 'أرصدة'] },
-  skill: { en: ['skill', 'skills'], ar: ['مهارة', 'مهارتان', 'مهارات'] },
   user: { en: ['user', 'users'], ar: ['مستخدم', 'مستخدمان', 'مستخدمين'] },
   log: { en: ['log entry', 'log entries'], ar: ['سجل', 'سجلان', 'سجلات'] },
   record: { en: ['record', 'records'], ar: ['سجل', 'سجلان', 'سجلات'] },
