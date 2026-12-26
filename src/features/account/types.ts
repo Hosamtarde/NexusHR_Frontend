@@ -9,7 +9,9 @@ export interface ProfileForm {
   image: string
 }
 
-export type ProfileErrors = Partial<Record<'firstName' | 'lastName' | 'image', string>>
+export const phonePattern = /^[0-9+\-\s]{7,20}$/
+
+export type ProfileErrors = Partial<Record<'firstName' | 'lastName' | 'phone' | 'image', string>>
 
 export interface PasswordForm {
   current: string

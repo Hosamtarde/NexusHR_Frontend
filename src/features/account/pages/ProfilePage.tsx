@@ -6,7 +6,7 @@ import { useI18n, type TKey } from '@/i18n'
 import { toApiError } from '@/lib/http'
 import { dictionary } from '../i18n'
 import { useProfile, useUpdateProfile } from '../hooks'
-import type { ProfileErrors, ProfileForm, UpdateProfileRequest, User } from '../types'
+import { phonePattern, type ProfileErrors, type ProfileForm, type UpdateProfileRequest, type User } from '../types'
 
 function ProfileView({ user }: { user: User }) {
   const { t } = useI18n(dictionary)
@@ -34,6 +34,7 @@ function ProfileView({ user }: { user: User }) {
     const found: ProfileErrors = {}
     if (first.length < 2 || first.length > 100) found.firstName = t('account.profile.nameLength')
     if (last.length < 2 || last.length > 100) found.lastName = t('account.profile.nameLength')
+    if (phone !== (user.phone_number ?? '') && !phonePattern.test(phone)) found.phone = t('account.profile.phoneInvalid')
     if (image.length > 255) found.image = t('account.profile.imageLength')
     setErrors(found)
     setServerMessages([])
@@ -89,7 +90,7 @@ function ProfileView({ user }: { user: User }) {
             <Field label={t('account.profile.last')} error={errors.lastName}>
               <Input value={form.lastName} onChange={set('lastName')} autoComplete="family-name" />
             </Field>
-            <Field label={t('k.phone')} optional>
+            <Field label={t('k.phone')} optional error={errors.phone}>
               <Input type="tel" dir="ltr" value={form.phone} onChange={set('phone')} autoComplete="tel" />
             </Field>
             <Field label={t('account.profile.image')} optional error={errors.image}>

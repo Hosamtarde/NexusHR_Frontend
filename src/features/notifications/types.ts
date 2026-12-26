@@ -20,6 +20,7 @@ export type NotificationType =
 
 export interface AppNotification {
   notification_id: number
+  user_id: number
   type: NotificationType
   title: string
   message: string
@@ -37,7 +38,7 @@ export interface NotificationsQuery {
 }
 
 export interface UnreadCount {
-  count: number
+  unread: number
 }
 
 export type NotificationFilter = 'all' | 'unread'

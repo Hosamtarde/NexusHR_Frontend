@@ -7,6 +7,7 @@ export const dictionary = defineBi({
   'account.profile.last': ['اسم العائلة', 'Last name'],
   'account.profile.image': ['رابط الصورة الشخصية', 'Profile image link'],
   'account.profile.nameLength': ['الاسم بين حرفين و100 حرف.', 'The name needs 2 to 100 characters.'],
+  'account.profile.phoneInvalid': ['رقم الهاتف من 7 إلى 20 خانة: أرقام و+ و- ومسافات فقط.', 'Use 7 to 20 characters: digits, +, - and spaces only.'],
   'account.profile.imageLength': ['رابط الصورة حتى 255 حرفًا.', 'The image link can be up to 255 characters.'],
   'account.profile.saved': ['تم حفظ الملف الشخصي.', 'Profile saved.'],
   'account.profile.savedDesc': ['ستظهر التغييرات لزملائك فورًا.', 'Colleagues will see the changes right away.'],

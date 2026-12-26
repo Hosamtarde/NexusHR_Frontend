@@ -17,7 +17,7 @@ export function useUnreadCount() {
   return useQuery({
     queryKey: [...notificationsKey, 'count'],
     queryFn: () => notificationsApi.count(),
-    select: (data) => data.count,
+    select: (data) => data.unread,
     refetchInterval: 60_000,
   })
 }

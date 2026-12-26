@@ -3,7 +3,7 @@ import { toMe, type MockAccount } from '@/mocks/accounts'
 import { findPerson } from '@/mocks/people'
 import { authenticate } from '@/mocks/session'
 import { api, fail, latency, ok } from '@/mocks/utils'
-import type { ChangePasswordRequest, UpdateProfileRequest, User } from './types'
+import { phonePattern, type ChangePasswordRequest, type UpdateProfileRequest, type User } from './types'
 
 const createdAt = '2026-01-01T00:00:00.000Z'
 
@@ -33,7 +33,9 @@ function validateProfile(body: Partial<UpdateProfileRequest>) {
   text('first_name', 2, 100)
   text('last_name', 2, 100)
   text('profile_image', 1, 255)
-  if (body.phone_number !== undefined && typeof body.phone_number !== 'string') messages.push('phone_number must be a string')
+  if (body.phone_number !== undefined && !phonePattern.test(String(body.phone_number))) {
+    messages.push('phone_number must be a valid phone number')
+  }
   return messages
 }
 
@@ -71,14 +73,14 @@ export const handlers = [
     if (account instanceof Response) return account
     const body = await readJson<ChangePasswordRequest>(request)
     const messages: string[] = []
-    if (typeof body.current_password !== 'string' || body.current_password.length === 0) {
-      messages.push('current_password should not be empty')
+    if (typeof body.current_password !== 'string') {
+      messages.push('current_password must be a string')
     }
     if (typeof body.new_password !== 'string' || body.new_password.length < 8) {
-      messages.push('new_password must be longer than or equal to 8 characters')
+      messages.push('new_password must be at least 8 characters')
     }
     if (messages.length > 0) return fail(400, messages, '/users/me/password')
-    if (body.current_password !== account.password) return fail(400, 'Current password is incorrect', '/users/me/password')
+    if (body.current_password !== account.password) return fail(401, 'Current password is incorrect', '/users/me/password')
     account.password = body.new_password!
     return ok({ message: 'Password updated successfully' })
   }),

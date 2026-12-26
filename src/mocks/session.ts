@@ -103,6 +103,6 @@ export function authenticate(request: Request, roles?: readonly Role[]): MockAcc
   const path = new URL(request.url).pathname
   const account = readAccessToken(request.headers.get('Authorization'))
   if (!account) return fail(401, 'Unauthorized', path)
-  if (roles && !roles.includes(account.role)) return fail(403, 'Forbidden resource', path)
+  if (roles && !roles.includes(account.role)) return fail(403, 'You do not have permission to access this resource', path)
   return account
 }

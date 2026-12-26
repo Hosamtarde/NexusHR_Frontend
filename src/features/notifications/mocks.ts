@@ -157,13 +157,13 @@ const hrSeeds: Seed[] = [
   ],
   ['review_submitted', { actor: person(2), subject: person(6) }, '/performance/reviews/7', 26, true],
   ['task_completed', { actor: person(7), title: bi('ترقية خوادم البريد', 'Upgrade the mail servers') }, '/tasks/3', 30, true],
-  ['payslip_generated', { title: bi('أكتوبر 2026', 'October 2026') }, '/payroll', 290, true],
+  ['payslip_generated', { title: bi('أكتوبر 2026', 'October 2026') }, '/payroll/47', 290, true],
   ['manager_changed', { actor: person(1) }, '/org-chart/me', 400, true],
 ]
 
 const managerSeeds: Seed[] = [
   ['request_submitted', { actor: person(5), kind: leave }, '/requests/41', 1, false],
-  ['review_pending', { n: 4, title: bi('خطة تقييم الربع الرابع', 'Q4 evaluation plan') }, '/performance/reviews', 4, false],
+  ['review_pending', { n: 4, title: bi('خطة تقييم الربع الرابع', 'Q4 evaluation plan') }, '/performance/reviews/pending', 4, false],
   ['task_due_soon', { n: 2, title: bi('توثيق واجهات البرمجة', 'Document the APIs') }, '/tasks/2', 20, false],
   [
     'task_status_changed',
@@ -172,16 +172,16 @@ const managerSeeds: Seed[] = [
     28,
     true,
   ],
-  ['payslip_generated', { title: bi('أكتوبر 2026', 'October 2026') }, '/payroll/me', 290, true],
+  ['payslip_generated', { title: bi('أكتوبر 2026', 'October 2026') }, '/payroll/48', 290, true],
 ]
 
 const employeeSeeds: Seed[] = [
   ['task_assigned', { actor: person(2), title: bi('إعادة تصميم صفحة الحضور', 'Redesign the attendance page') }, '/tasks/1', 2, false],
   ['request_reviewed', { actor: person(2), kind: permission, decision: approved }, '/requests/38', 30, false],
   ['leave_balance_low', { n: 2, title: bi('إجازة مرضية', 'Sick leave') }, '/leave-balances/me', 72, true],
-  ['payslip_generated', { title: bi('أكتوبر 2026', 'October 2026') }, '/payroll/me', 290, true],
+  ['payslip_generated', { title: bi('أكتوبر 2026', 'October 2026') }, '/payroll/51', 290, true],
   ['review_submitted', { actor: person(2), subject: person(5) }, '/performance/reviews/me', 500, true],
-  ['loan_instalment_paid', { n: 4, title: bi('أكتوبر', 'October') }, '/payroll/me', 292, true],
+  ['loan_instalment_paid', { n: 4, title: bi('أكتوبر', 'October') }, null, 292, true],
   ['manager_changed', { actor: person(2) }, '/org-chart/me', 900, true],
 ]
 
@@ -218,10 +218,11 @@ function mine(account: MockAccount) {
   return items
 }
 
-const toResponse = (item: StoredNotification): AppNotification => {
+const toResponse = (item: StoredNotification, userId: number): AppNotification => {
   const lang = getLang()
   return {
     notification_id: item.notification_id,
+    user_id: userId,
     type: item.type,
     title: item.title[lang],
     message: item.message[lang],
@@ -231,7 +232,7 @@ const toResponse = (item: StoredNotification): AppNotification => {
   }
 }
 
-const notFound = (id: number) => fail(404, `Notification with ID ${id} not found`, `/notifications/${id}`)
+const notFound = (id: number) => fail(404, `Notification #${id} not found`, `/notifications/${id}`)
 
 export const handlers = [
   http.get(api('/notifications'), async ({ request }) => {
@@ -242,7 +243,7 @@ export const handlers = [
     const items = mine(account)
       .filter((item) => !unreadOnly || !item.is_read)
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .map(toResponse)
+      .map((item) => toResponse(item, account.user_id))
     return ok(paginate(items, request))
   }),
 
@@ -250,15 +251,16 @@ export const handlers = [
     await latency()
     const account = authenticate(request)
     if (account instanceof Response) return account
-    return ok({ count: mine(account).filter((item) => !item.is_read).length })
+    return ok({ unread: mine(account).filter((item) => !item.is_read).length })
   }),
 
   http.patch(api('/notifications/read-all'), async ({ request }) => {
     await latency()
     const account = authenticate(request)
     if (account instanceof Response) return account
-    for (const item of mine(account)) item.is_read = true
-    return ok({ message: 'All notifications marked as read' })
+    const unread = mine(account).filter((item) => !item.is_read)
+    for (const item of unread) item.is_read = true
+    return ok({ updated: unread.length })
   }),
 
   http.patch(api('/notifications/:id/read'), async ({ request, params }) => {
@@ -269,18 +271,17 @@ export const handlers = [
     const item = mine(account).find((entry) => entry.notification_id === id)
     if (!item) return notFound(id)
     item.is_read = true
-    return ok(toResponse(item))
+    return ok(toResponse(item, account.user_id))
   }),
 
   http.delete(api('/notifications/read'), async ({ request }) => {
     await latency()
     const account = authenticate(request)
     if (account instanceof Response) return account
-    stores.set(
-      account.user_id,
-      mine(account).filter((item) => !item.is_read),
-    )
-    return ok({ message: 'Read notifications deleted' })
+    const items = mine(account)
+    const kept = items.filter((item) => !item.is_read)
+    stores.set(account.user_id, kept)
+    return ok({ deleted: items.length - kept.length })
   }),
 
   http.delete(api('/notifications/:id'), async ({ request, params }) => {
@@ -294,6 +295,6 @@ export const handlers = [
       account.user_id,
       items.filter((item) => item.notification_id !== id),
     )
-    return ok({ message: 'Notification deleted' })
+    return ok({ message: `Notification #${id} has been deleted` })
   }),
 ]
