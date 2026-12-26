@@ -4,7 +4,7 @@ import { defineBi } from '@/i18n'
 export const dictionary = defineBi({})
 
 export default defineFeature({
-  id: 'nexa-bot',
+  id: 'chatbot',
   routes: [],
   access: [],
   nav: [],
